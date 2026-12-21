@@ -5605,3 +5605,66 @@ body{
         white-space:nowrap !important;
     }
 }
+
+/* JYOTI HOMEPAGE FINAL POLISH */
+
+.hero-banner img {
+    max-height: 230px;
+    width: 100%;
+    object-fit: contain;
+}
+
+.category-card img {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.category-card h3 {
+    text-transform: capitalize;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trust-grid {
+    align-items: stretch;
+}
+
+.trust-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.trust-card h3 {
+    min-height: 2.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.whatsapp-btn-footer {
+    background: linear-gradient(135deg, #269b58, #16834a) !important;
+}
+
+.footer-contact {
+    margin: 10px 0 16px;
+    color: #8A7562;
+    font-size: 14px;
+}
+
+@media(max-width:768px) {
+    .trust-card {
+        padding: 22px 10px 20px;
+    }
+
+    .trust-card h3 {
+        font-size: 16px;
+    }
+
+    .trust-card p {
+        font-size: 13px;
+    }
+}
