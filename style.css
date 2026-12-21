@@ -5668,3 +5668,195 @@ body{
         font-size: 13px;
     }
 }
+
+
+/* =========================================================
+   JYOTI GRUH UDHYOG
+   FINAL CATEGORY + PRODUCT ALIGNMENT
+========================================================= */
+
+/* CATEGORY GRID */
+.category-grid,
+.premium-subcategory-grid {
+    align-items: stretch;
+    grid-auto-rows: 1fr;
+    gap: 14px;
+}
+
+/* CATEGORY CARD */
+.category-grid .category-card,
+.premium-subcategory-grid .category-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* CATEGORY IMAGE */
+.category-grid .category-card img,
+.premium-subcategory-grid .category-card img {
+    width: calc(100% - 26px);
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+/* CATEGORY NAME */
+.category-grid .category-card h3,
+.premium-subcategory-grid .category-card h3 {
+    width: 100%;
+    min-height: 52px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 7px 8px 12px;
+    line-height: 1.2;
+}
+
+/* PRODUCT GRID */
+.product-grid {
+    align-items: stretch;
+    grid-auto-rows: 1fr;
+    gap: 14px;
+}
+
+/* PRODUCT CARD */
+.product-card.premium-product-card {
+    width: 100%;
+    height: 100% !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* PRODUCT IMAGE */
+.product-card.premium-product-card .product-image-wrap {
+    width: 100%;
+    height: 175px !important;
+    flex-shrink: 0;
+}
+
+/* PRODUCT INFO */
+.product-card.premium-product-card .product-info {
+    width: 100%;
+    flex: 1 !important;
+    min-height: 0;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center;
+}
+
+/* BRAND LABEL */
+.product-card.premium-product-card .product-category-label {
+    min-height: 16px;
+    margin: 7px 0 3px !important;
+}
+
+/* PRODUCT NAME */
+.product-card.premium-product-card .grouped-product-name {
+    width: 100%;
+    min-height: 44px !important;
+    max-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15 !important;
+    overflow: hidden;
+}
+
+/* WEIGHT + PRICE */
+.product-card.premium-product-card .product-meta {
+    width: 94%;
+    height: 42px;
+    min-height: 42px;
+    margin: 7px auto 0 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 5px;
+}
+
+/* ADD BUTTON ALIGNMENT */
+.product-card.premium-product-card .product-action {
+    width: 100%;
+    margin-top: auto !important;
+    padding-top: 10px !important;
+}
+
+/* BUTTON */
+.product-card.premium-product-card .premium-add-btn,
+.product-card.premium-product-card .premium-quantity {
+    width: 92% !important;
+    height: 43px !important;
+    min-height: 43px !important;
+    margin: 0 auto !important;
+}
+
+/* MOBILE */
+@media(max-width:768px) {
+
+    .category-grid,
+    .premium-subcategory-grid,
+    .product-grid {
+        gap: 10px;
+    }
+
+    .category-grid .category-card img,
+    .premium-subcategory-grid .category-card img {
+        width: calc(100% - 20px);
+    }
+
+    .category-grid .category-card h3,
+    .premium-subcategory-grid .category-card h3 {
+        min-height: 46px;
+        font-size: 15px !important;
+    }
+
+    .product-card.premium-product-card .product-image-wrap {
+        height: 145px !important;
+    }
+
+    .product-card.premium-product-card .grouped-product-name {
+        min-height: 42px !important;
+        max-height: 42px;
+        font-size: 16px !important;
+    }
+
+    .product-card.premium-product-card .product-meta {
+        height: 39px;
+        min-height: 39px;
+        margin-top: 5px !important;
+    }
+
+    .product-card.premium-product-card .product-weight {
+        font-size: 14px !important;
+    }
+
+    .product-card.premium-product-card .product-price {
+        font-size: 17px !important;
+    }
+
+    .product-card.premium-product-card .product-action {
+        padding-top: 8px !important;
+    }
+}
+
+/* SMALL PHONE */
+@media(max-width:380px) {
+
+    .product-card.premium-product-card .product-image-wrap {
+        height: 132px !important;
+    }
+
+    .product-card.premium-product-card .grouped-product-name {
+        font-size: 14px !important;
+    }
+
+}
