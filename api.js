@@ -467,8 +467,14 @@ function loadCategories(){
                 const id =
                     clean(row[0]);
 
-                const name =
-                    clean(row[1]);
+                
+               const rawName =
+    clean(row[1]);
+
+const name =
+    rawName.toLowerCase() === "sweet"
+    ? "Sweets"
+    : rawName.replace(/\b\w/g, char => char.toUpperCase());
 
                 const status =
                     clean(row[2]);
