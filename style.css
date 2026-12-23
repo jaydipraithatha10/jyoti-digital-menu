@@ -1321,3 +1321,52 @@ input:focus-visible {
         animation-duration: .01ms !important;
     }
 }
+
+
+/* CART BAR FINAL FIX */
+
+.floating-cart {
+    left: 50% !important;
+    right: auto !important;
+    bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    width: calc(100% - 28px) !important;
+    max-width: 480px !important;
+    min-height: 68px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 12px 20px !important;
+    transform: translateX(-50%) !important;
+}
+
+.floating-cart-icon {
+    display: inline-block !important;
+    font-size: 25px !important;
+}
+
+.floating-cart-label {
+    display: inline-block !important;
+    flex: 1 !important;
+    color: #fff !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+}
+
+.floating-cart-count {
+    display: grid !important;
+    min-width: 30px !important;
+    height: 30px !important;
+}
+
+.floating-cart-arrow {
+    display: inline-block !important;
+    color: #E8CE7D !important;
+    font-size: 23px !important;
+}
+
+/* Keep last products visible above cart */
+.products-section {
+    padding-bottom: 110px !important;
+}
