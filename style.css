@@ -1437,3 +1437,25 @@ body:has(#viewCartBtn[style*="flex"]) {
     color: #E8CE7D !important;
     font-size: 23px !important;
 }
+
+/* CART VISIBILITY FIX */
+
+.floating-cart {
+    display: flex;
+    /* Do not use display:flex !important */
+}
+
+/* Respect JavaScript inline display:none */
+.floating-cart[style*="display: none"] {
+    display: none !important;
+}
+
+/* Show cart only when JavaScript sets display:flex */
+.floating-cart[style*="display: flex"] {
+    display: flex !important;
+}
+
+/* Footer spacing */
+.footer {
+    padding-bottom: 35px;
+}
