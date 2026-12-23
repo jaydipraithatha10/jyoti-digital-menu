@@ -1,356 +1,252 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<!-- GOOGLE ANALYTICS -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-2DDML613E0"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-2DDML613E0');
-</script>
-<meta charset="UTF-8">
+    <title>Jyoti Gruh Udhyog | Premium Homemade Taste</title>
+    <meta name="description" content="Explore premium homemade Khakhra, Namkeen, Farsan, Pickles and Sweets from Jyoti Gruh Udhyog, Rajkot. Order on WhatsApp.">
+    <meta name="theme-color" content="#6B4226">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="logo.webp" type="image/webp">
 
-<title>Jyoti Gruh Udhyog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
-<!-- GOOGLE FONT -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css?v=40">
 
-<link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
-    rel="stylesheet"
->
-
-<!-- MAIN CSS -->
-<link rel="stylesheet" href="style.css?v=33">
-
-<!-- PWA -->
-<meta name="theme-color" content="#6B4226">
-<link rel="manifest" href="manifest.json">
-
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2DDML613E0"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-2DDML613E0');
+    </script>
 </head>
 
 <body>
 
-<!-- HEADER -->
-<header class="header">
+    <!-- HEADER -->
+    <header class="header">
+        <div class="brand-wrap">
+            <img
+                src="logo.webp"
+                class="logo"
+                alt="Jyoti Gruh Udhyog Logo"
+                width="110"
+                height="110"
+                fetchpriority="high"
+            >
 
-    <div class="brand-wrap">
-
-        <img
-            src="logo.webp"
-            class="logo"
-            alt="Jyoti Gruh Udhyog"
-            width="110"
-            height="110"
-            loading="eager"
-            decoding="async"
-        >
-
-        <div class="brand-text">
-
-            <h1>Jyoti Gruh Udhyog</h1>
-
-            <p>Taste Of Home In Every Bite</p>
-
+            <div class="brand-text">
+                <h1>Jyoti Gruh Udhyog</h1>
+                <p>Taste Of Home In Every Bite</p>
+            </div>
         </div>
-
-    </div>
-
-</header>
-
-<!-- MAIN -->
-<main>
-
-<!-- HERO -->
-<section class="home-hero">
-
-    <div class="hero-banner">
-
-        <img
-            src="banner3.webp"
-            alt="Jyoti Gruh Udhyog"
-            loading="eager"
-            decoding="async"
-            onerror="this.src='placeholder.webp'"
-        >
-
-    </div>
-
-</section>
-
-<!-- PREMIUM QUICK ACTIONS -->
-<section class="premium-home-actions" aria-label="Quick actions">
-
-    <a href="#categoryList" class="premium-action-card">
-
-        <span class="premium-action-icon">✦</span>
-
-        <span>
-            <strong>Explore Menu</strong>
-            <small>Browse all varieties</small>
-        </span>
-
-        <b>→</b>
-
-    </a>
-
-    <a
-        href="https://wa.me/919712149344"
-        target="_blank"
-        rel="noopener"
-        class="premium-action-card premium-action-whatsapp"
-    >
-
-        <span class="premium-action-icon">💬</span>
-
-        <span>
-            <strong>Order on WhatsApp</strong>
-            <small>Quick & easy ordering</small>
-        </span>
-
-        <b>→</b>
-
-    </a>
-
-</section>
-
-<!-- SEARCH -->
-<section class="home-search-section">
-
-    <div class="search-box">
-
-        <span class="search-icon">🔍</span>
-
-        <input
-            type="text"
-            id="searchBox"
-            placeholder="Search Products..."
-            autocomplete="off"
-        >
-
-    </div>
-
-</section>
-
-<!-- OUR PRODUCTS -->
-<section class="home-section">
-
-    <div class="home-section-heading">
-
-        <div>
-
-            <span class="section-kicker">
-                EXPLORE OUR COLLECTION
-            </span>
-
-            <h2>Our Products</h2>
-
-        </div>
-
-        <button
-            class="heading-arrow"
-            onclick="
-                document
-                .getElementById('whyJyoti')
-                .scrollIntoView({
-                    behavior:'smooth'
-                })
-            "
-            aria-label="Scroll Down"
-        >
-            ↓
-        </button>
-
-    </div>
-
-    <div
-        id="categoryList"
-        class="category-grid"
-    ></div>
-
-</section>
-
-<!-- WHY JYOTI -->
-<section id="whyJyoti" class="trust-section">
-
-    <div class="trust-heading">
-
-        <span class="section-kicker">
-            WHY JYOTI
-        </span>
-
-        <h2>
-            Made With Love,<br>
-            Served With Taste
-        </h2>
-
-    </div>
-
-    <div class="trust-grid">
-
-        <div class="trust-card">
-
-            <div class="trust-icon">🏠</div>
-
-            <h3>Taste Of Home</h3>
-
-            <p>Traditional taste made with care.</p>
-
-        </div>
-
-        <div class="trust-card">
-
-            <div class="trust-icon">✨</div>
-
-            <h3>Premium Quality</h3>
-
-            <p>Carefully selected quality ingredients.</p>
-
-        </div>
-
-        <div class="trust-card">
-
-            <div class="trust-icon">❤️</div>
-
-            <h3>Made With Care</h3>
-
-            <p>Every product prepared with love.</p>
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- BOTTOM BRAND -->
-<section class="brand-message">
-
-    <div class="brand-message-inner">
-
-        <span>JYOTI GRUH UDHYOG</span>
-
-        <h2>
-            Taste Of Home<br>
-            In Every Bite
-        </h2>
-
-        <p>
-            Traditional taste, premium quality
-            and homemade care in every bite.
+    </header>
+
+    <main>
+
+        <!-- HERO BANNER -->
+        <section class="home-hero" aria-label="Welcome to Jyoti Gruh Udhyog">
+            <div class="hero-banner">
+                <img
+                    src="banner3.webp"
+                    alt="Jyoti Gruh Udhyog premium food collection"
+                    fetchpriority="high"
+                    onerror="this.onerror=null;this.src='placeholder.webp';"
+                >
+            </div>
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <section class="premium-home-actions" aria-label="Quick actions">
+
+            <a href="#categoryList" class="premium-action-card">
+                <span class="premium-action-icon">✦</span>
+                <span>
+                    <strong>Explore Menu</strong>
+                    <small>Browse all varieties</small>
+                </span>
+                <b aria-hidden="true">→</b>
+            </a>
+
+            <a
+                href="https://wa.me/919712149344"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="premium-action-card premium-action-whatsapp"
+            >
+                <span class="premium-action-icon">💬</span>
+                <span>
+                    <strong>Order on WhatsApp</strong>
+                    <small>Quick & easy ordering</small>
+                </span>
+                <b aria-hidden="true">→</b>
+            </a>
+
+        </section>
+
+        <!-- SEARCH -->
+        <section class="home-search-section" aria-label="Search products">
+            <div class="search-box">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input
+                    type="search"
+                    id="searchBox"
+                    placeholder="Search Products..."
+                    autocomplete="off"
+                    aria-label="Search products"
+                >
+            </div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section class="home-section">
+            <div class="home-section-heading">
+                <div>
+                    <span class="section-kicker">EXPLORE OUR COLLECTION</span>
+                    <h2>Our Products</h2>
+                </div>
+
+                <button
+                    type="button"
+                    class="heading-arrow"
+                    onclick="document.getElementById('whyJyoti').scrollIntoView({behavior:'smooth'})"
+                    aria-label="Scroll to Why Jyoti"
+                >↓</button>
+            </div>
+
+            <div id="categoryList" class="category-grid"></div>
+        </section>
+
+        <!-- WHY JYOTI -->
+        <section id="whyJyoti" class="trust-section">
+            <div class="trust-heading">
+                <span class="section-kicker">WHY JYOTI</span>
+                <h2>Made With Love,<br>Served With Taste</h2>
+            </div>
+
+            <div class="trust-grid">
+                <article class="trust-card">
+                    <div class="trust-icon">🏠</div>
+                    <h3>Taste Of Home</h3>
+                    <p>Traditional taste made with care.</p>
+                </article>
+
+                <article class="trust-card">
+                    <div class="trust-icon">✨</div>
+                    <h3>Premium Quality</h3>
+                    <p>Carefully selected quality ingredients.</p>
+                </article>
+
+                <article class="trust-card">
+                    <div class="trust-icon">❤️</div>
+                    <h3>Made With Care</h3>
+                    <p>Every product prepared with love.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- BRAND MESSAGE -->
+        <section class="brand-message">
+            <div class="brand-message-inner">
+                <span>JYOTI GRUH UDHYOG</span>
+                <h2>Taste Of Home<br>In Every Bite</h2>
+                <p>
+                    Traditional taste, premium quality
+                    and homemade care in every bite.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <h3>Jyoti Gruh Udhyog</h3>
+        <p>Taste Of Home In Every Bite</p>
+
+        <p class="footer-contact">
+            Rajkot, Gujarat | +91 97121 49344
         </p>
 
-    </div>
+        <div class="footer-buttons">
+            <a href="tel:+919712149344" class="call-btn">
+                📞 Call Now
+            </a>
 
-</section>
+            <a
+                href="https://wa.me/919712149344"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="whatsapp-btn-footer"
+            >
+                💬 WhatsApp
+            </a>
+        </div>
 
-</main>
+        <p class="copyright">
+            © 2026 Jyoti Gruh Udhyog. All Rights Reserved.
+        </p>
+    </footer>
 
-<!-- FOOTER -->
-<footer class="footer">
+    <!-- FIXED BOTTOM CART BAR -->
+    <a
+        href="cart.html"
+        id="viewCartBtn"
+        class="floating-cart"
+        style="display:none;"
+        aria-label="View shopping cart"
+    >
+        <span class="floating-cart-icon" aria-hidden="true">🛒</span>
+        <span class="floating-cart-label">View Cart</span>
+        <span class="floating-cart-count" id="cartCount">0</span>
+        <span class="floating-cart-arrow" aria-hidden="true">→</span>
+    </a>
 
-    <h3>Jyoti Gruh Udhyog</h3>
-
-    <p>Taste Of Home In Every Bite</p>
-   
-    
-<p class="footer-contact">
-    Rajkot, Gujarat | +91 97121 49344
-</p>
-    <div class="footer-buttons">
-
-        <a href="tel:+919712149344" class="call-btn">
-            📞 Call Now
-        </a>
-
-        <a
-            href="https://wa.me/919712149344"
-            target="_blank"
-            rel="noopener"
-            class="whatsapp-btn-footer"
-        >
-            💬 WhatsApp
-        </a>
-
-    </div>
-
-    <p class="copyright">
-        © 2026 Jyoti Gruh Udhyog
-    </p>
-
-</footer>
-
-<!-- FLOATING CART -->
-<div
-    id="viewCartBtn"
-    class="floating-cart"
-    onclick="location.href='cart.html'"
-    style="display:none;"
->
-
-    🛒
-
-    <span id="cartCount">0</span>
-
-</div>
-
-<!-- IMAGE MODAL -->
-<div
-    id="imageModal"
-    class="image-modal"
-    onclick="closeImage()"
->
-
-    <span
-        class="close-image"
+    <!-- IMAGE MODAL -->
+    <div
+        id="imageModal"
+        class="image-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Product image preview"
         onclick="closeImage()"
     >
-        ×
-    </span>
+        <button
+            type="button"
+            class="close-image"
+            onclick="closeImage()"
+            aria-label="Close image"
+        >×</button>
 
-    <img
-        id="zoomImage"
-        class="zoom-image"
-        alt="Product Image"
-        onclick="event.stopPropagation()"
-    >
+        <img
+            id="zoomImage"
+            class="zoom-image"
+            alt="Product Image"
+            onclick="event.stopPropagation()"
+        >
+    </div>
 
-</div>
+    <!-- MAIN API -->
+    <script src="api.js?v=40" defer></script>
 
-<!-- API JS -->
-<script src="api.js?v=35" defer></script>
-
-<!-- SERVICE WORKER -->
-<script>
-
-if ("serviceWorker" in navigator) {
-
-    window.addEventListener("load", function() {
-
-        navigator.serviceWorker
-            .register("service-worker.js")
-            .then(function() {
-
-                console.log("Service Worker Registered");
-
-            })
-            .catch(function(error) {
-
-                console.log("Service Worker Error:", error);
-
+    <!-- SERVICE WORKER -->
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker
+                    .register("service-worker.js")
+                    .catch(function (error) {
+                        console.error("Service Worker Error:", error);
+                    });
             });
-
-    });
-
-}
-
-</script>
+        }
+    </script>
 
 </body>
 </html>
