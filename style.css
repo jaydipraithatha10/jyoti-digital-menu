@@ -2175,3 +2175,29 @@ a {
             3px 4px 5px rgba(65, 35, 15, 0.25) !important;
     }
 }
+
+/* SOFT PREMIUM EMBOSS EFFECT */
+
+.brand-text h1,
+.home-section-heading h2,
+.trust-heading h2,
+.brand-message-inner h2 {
+    color: #60351f !important;
+    text-shadow:
+        1px 1px 0 #f8e9ce,
+        2px 2px 2px rgba(166, 119, 55, 0.35),
+        3px 4px 5px rgba(65, 35, 15, 0.16) !important;
+}
+
+.premium-action-copy strong,
+.trust-card h3,
+.category-grid h3 {
+    color: #633b21 !important;
+    text-shadow:
+        1px 1px 0 #fff1dc,
+        2px 2px 3px rgba(80, 45, 20, 0.15) !important;
+}
+
+.section-kicker {
+    text-shadow: none !important;
+}
