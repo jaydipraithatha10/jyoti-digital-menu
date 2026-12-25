@@ -2067,3 +2067,34 @@ a {
     .premium-action-card strong { font-size: 14px; }
 }
 
+
+/* PREMIUM EMBOSSED TYPOGRAPHY */
+
+.brand-text h1,
+.home-section-heading h2,
+.trust-heading h2,
+.brand-message-inner h2 {
+    color: #603719;
+    text-shadow:
+        1px 1px 0 #fff0cf,
+        2px 2px 0 #d8b77a,
+        3px 4px 5px rgba(65, 35, 15, 0.28);
+    font-weight: 800;
+}
+
+.premium-action-copy strong,
+.category-card h3,
+.trust-card h3 {
+    color: #653b20;
+    text-shadow:
+        1px 1px 0 #fff4df,
+        2px 2px 3px rgba(80, 45, 20, 0.20);
+    font-weight: 800;
+}
+
+.section-kicker {
+    color: #a77b32;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-shadow: 1px 1px 1px #f5e5c5;
+}
