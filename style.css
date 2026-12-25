@@ -1828,3 +1828,115 @@ a {
         transition-duration: .01ms !important;
     }
 }
+
+/* =========================================================
+   JYOTI TYPOGRAPHY UPGRADE — INSPIRED BY THE SHARED REFERENCE
+   Keeps the existing ivory / gold / brown design and layout.
+========================================================= */
+
+.header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 800;
+    letter-spacing: -1.1px;
+    text-shadow: 0 2px 0 rgba(255,255,255,.95), 0 5px 16px rgba(67,39,25,.14);
+}
+
+.header p {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.section-kicker {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(11px, 1.5vw, 14px);
+    font-weight: 800;
+    letter-spacing: 2.8px;
+    color: #A77D35;
+}
+
+.home-section-heading h2,
+.trust-heading h2,
+.products-title,
+.subcategory-title,
+.products-topbar .section-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    text-shadow: 0 3px 0 rgba(255,255,255,.8), 0 7px 18px rgba(67,39,25,.10);
+}
+
+.home-section-heading h2 {
+    font-size: clamp(36px, 5.4vw, 54px);
+    line-height: 1.08;
+}
+
+.trust-heading h2,
+.brand-message-inner h2 {
+    font-size: clamp(34px, 5vw, 50px);
+    line-height: 1.12;
+}
+
+.category-card h3,
+.premium-subcategory-grid .category-card h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(15px, 2vw, 19px) !important;
+    font-weight: 800 !important;
+    letter-spacing: -.25px;
+    color: #56331F !important;
+    text-shadow: 0 1px 0 rgba(255,255,255,.9);
+}
+
+.premium-action-copy strong {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    letter-spacing: -.35px;
+}
+
+.brand-message-inner span {
+    font-weight: 800;
+    letter-spacing: 2.4px;
+}
+
+.footer h3 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 800;
+}
+
+@media (max-width: 768px) {
+    .header h1 {
+        font-size: clamp(32px, 8vw, 43px);
+        letter-spacing: -.8px;
+    }
+
+    .home-section-heading h2 {
+        font-size: clamp(34px, 8vw, 43px);
+        letter-spacing: -.9px;
+    }
+
+    .trust-heading h2,
+    .brand-message-inner h2 {
+        font-size: clamp(31px, 7.5vw, 40px);
+    }
+
+    .section-kicker {
+        letter-spacing: 2.2px;
+    }
+
+    .category-card h3,
+    .premium-subcategory-grid .category-card h3 {
+        font-size: 15px !important;
+        font-weight: 800 !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .home-section-heading h2 {
+        font-size: 31px;
+    }
+
+    .category-card h3,
+    .premium-subcategory-grid .category-card h3 {
+        font-size: 14px !important;
+    }
+}
