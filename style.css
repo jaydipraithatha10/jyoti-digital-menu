@@ -2186,3 +2186,73 @@ a {
     filter: none !important;
     font-weight: 700 !important;
 }
+
+
+/* ==========================================
+   JYOTI GRUH UDHYOG
+   GLOBAL GOLDEN BROWN 3D EMBOSS
+========================================== */
+
+/* Main Brand Name */
+.brand-text h1 {
+    color: #60351F !important;
+    font-weight: 800 !important;
+    text-shadow:
+        1px 1px 0 #FFF0D2,
+        2px 2px 0 #D9B77C,
+        3px 3px 0 #B78B50,
+        4px 5px 7px rgba(65,35,15,0.28) !important;
+}
+
+/* Home and Inner Page Headings */
+.home-section-heading h2,
+.trust-heading h2,
+.subcategory-title,
+.products-title,
+.products-topbar .section-title {
+    color: #492717 !important;
+    font-weight: 800 !important;
+    text-shadow:
+        1px 1px 0 #FFF1D7,
+        2px 2px 0 #D9B77C,
+        3px 4px 0 #B78B50,
+        4px 5px 8px rgba(65,35,15,0.28) !important;
+}
+
+/* Category and Subcategory Names */
+.category-card h3,
+.premium-subcategory-grid .category-card h3 {
+    color: #60351F !important;
+    font-weight: 800 !important;
+    text-shadow:
+        1px 1px 0 #FFF0D2,
+        2px 2px 0 #D9B77C,
+        3px 3px 5px rgba(80,45,20,0.25) !important;
+}
+
+/* Product Names */
+.grouped-product-name {
+    color: #60351F !important;
+    font-weight: 800 !important;
+    text-shadow:
+        1px 1px 0 #FFF0D2,
+        2px 2px 0 #D9B77C,
+        3px 3px 5px rgba(80,45,20,0.25) !important;
+}
+
+/* Trust Card Headings */
+.trust-card h3 {
+    color: #60351F !important;
+    font-weight: 800 !important;
+    text-shadow:
+        1px 1px 0 #FFF0D2,
+        2px 2px 3px rgba(80,45,20,0.20) !important;
+}
+
+/* Remove Emboss From Tagline */
+.header p,
+.brand-message-inner p,
+.brand-message-inner span {
+    text-shadow: none !important;
+}
+
