@@ -998,3 +998,128 @@ if (document.readyState === "loading") {
 } else {
     initializePage();
 }
+
+
+/* =========================================
+   JYOTI PREMIUM PRODUCT SHARE - V41
+========================================= */
+
+async function shareProduct(id) {
+    id = clean(id);
+
+    const row = getProduct(id);
+
+    if (!row) {
+        alert("Product not found");
+        return;
+    }
+
+    const product = clean(row[3]);
+    const weight = clean(row[4]);
+    const price = Number(row[5]) || 0;
+    const image = clean(row[7]) || "placeholder.webp";
+
+    const productUrl = new URL(
+        "products.html?product=" + encodeURIComponent(id),
+        window.location.href
+    ).href;
+
+    const websiteUrl = new URL(
+        "index.html",
+        window.location.href
+    ).href;
+
+    const message =
+`✨ *JYOTI GRUH UDHYOG* ✨
+━━━━━━━━━━━━━━━━━━
+
+🛍️ *${product}*
+
+⚖️ Weight : *${weight}*
+💰 Price  : *₹${price}*
+
+━━━━━━━━━━━━━━━━━━
+🪔 *Jyoti Gruh Udhyog*
+📍 Rajkot, Gujarat
+
+❤️ Taste of Home in Every Bite
+
+━━━━━━━━━━━━━━━━━━
+📲 *Order / Enquiry*
+📞 9712149344
+
+🌐 *View This Product:*
+${productUrl}
+
+🏠 *Explore Our Full Collection:*
+${websiteUrl}
+
+🙏 Thank You for Supporting Us!
+━━━━━━━━━━━━━━━━━━`;
+
+    /* SHARE PRODUCT PHOTO + PREMIUM MESSAGE */
+
+    if (navigator.share) {
+        try {
+            const imageUrl = new URL(
+                image,
+                window.location.href
+            ).href;
+
+            const response = await fetch(imageUrl);
+
+            if (response.ok) {
+                const blob = await response.blob();
+
+                const extension =
+                    blob.type.includes("png") ? "png" :
+                    blob.type.includes("webp") ? "webp" : "jpg";
+
+                const file = new File(
+                    [blob],
+                    "jyoti-product-" + id + "." + extension,
+                    { type: blob.type || "image/jpeg" }
+                );
+
+                if (
+                    navigator.canShare &&
+                    navigator.canShare({ files: [file] })
+                ) {
+                    await navigator.share({
+                        title: product + " | Jyoti Gruh Udhyog",
+                        text: message,
+                        files: [file]
+                    });
+
+                    return;
+                }
+            }
+        } catch (error) {
+            if (error.name === "AbortError") return;
+            console.log("Image share error:", error);
+        }
+
+        /* TEXT + LINK FALLBACK */
+
+        try {
+            await navigator.share({
+                title: product + " | Jyoti Gruh Udhyog",
+                text: message,
+                url: productUrl
+            });
+
+            return;
+        } catch (error) {
+            if (error.name === "AbortError") return;
+            console.log("Text share error:", error);
+        }
+    }
+
+    /* WHATSAPP FALLBACK */
+
+    window.open(
+        "https://wa.me/?text=" + encodeURIComponent(message),
+        "_blank"
+    );
+}
+
