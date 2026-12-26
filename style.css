@@ -1,17 +1,10 @@
-/*
-=========================================================
-JYOTI GRUH UDHYOG — CLASSIC PREMIUM DESIGN
-Clean replacement for the old accumulated CSS
-Version 34
-=========================================================
 
-Important:
-- Keeps the existing class names used by api.js and product pages.
-- Does not change JavaScript, product data, cart or WhatsApp logic.
-- Classic ivory, cream, brown and antique-gold appearance.
-*/
+/* =========================================================
+   JYOTI GRUH UDHYOG — CLASSIC PREMIUM DESIGN
+   VERSION 35 — SHARE PRODUCT INCLUDED
+   Ivory • Cream • Antique Gold • Brown Emboss
+========================================================= */
 
-/* -------------------- THEME -------------------- */
 :root {
     --brown: #6B4226;
     --brown-dark: #432719;
@@ -29,7 +22,7 @@ Important:
     --radius-card: 21px;
 }
 
-/* -------------------- RESET -------------------- */
+/* RESET */
 * {
     margin: 0;
     padding: 0;
@@ -79,7 +72,7 @@ a {
     color: inherit;
 }
 
-/* -------------------- HEADER -------------------- */
+/* HEADER */
 .header {
     position: relative;
     z-index: 1000;
@@ -123,35 +116,41 @@ a {
 }
 
 .header h1 {
-    color: var(--brown);
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(30px, 5vw, 43px);
-    font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -.65px;
-    text-shadow: 0 2px 0 rgba(255, 255, 255, .9), 0 5px 15px rgba(67, 39, 25, .10);
+    color: #60351F;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(34px, 7vw, 58px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -1.15px;
+    text-shadow:
+        1px 1px 0 #FFF0D2,
+        2px 2px 0 #D9B77C,
+        3px 3px 0 #B78B50,
+        4px 5px 7px rgba(65,35,15,.28);
 }
 
 .header p {
     margin-top: 7px;
     color: #92785E;
     font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 1.35px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-shadow: none;
 }
 
-/* -------------------- SHARED SECTION LABEL -------------------- */
+/* SECTION LABEL */
 .section-kicker {
     display: block;
-    color: #A48750;
-    font-size: 11px;
-    font-weight: 700;
+    color: #A77B32;
+    font-size: 12px;
+    font-weight: 800;
     line-height: 1.4;
     letter-spacing: 2.7px;
     text-transform: uppercase;
+    text-shadow: 1px 1px 1px #F5E5C5;
 }
 
-/* -------------------- HERO -------------------- */
+/* HERO */
 .home-hero {
     width: 100%;
     padding: 20px 0 10px;
@@ -176,7 +175,7 @@ a {
     object-fit: cover;
 }
 
-/* -------------------- QUICK ACTIONS -------------------- */
+/* QUICK ACTIONS */
 .premium-home-actions {
     width: 94%;
     max-width: 1400px;
@@ -199,7 +198,7 @@ a {
     border: 1px solid #E7D8BF;
     border-radius: 17px;
     box-shadow: var(--shadow-soft);
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    transition: .2s ease;
 }
 
 .premium-action-card:hover {
@@ -233,15 +232,17 @@ a {
 }
 
 .premium-action-card strong {
-    color: #56351F;
-    font-size: 15px;
-    font-weight: 700;
+    color: #542A16;
+    font-size: 17px;
+    font-weight: 800;
     line-height: 1.2;
+    letter-spacing: -.35px;
+    text-shadow: 1px 1px 0 #FFF0D2;
 }
 
 .premium-action-card small {
     color: #918170;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.25;
 }
 
@@ -257,7 +258,7 @@ a {
     background: linear-gradient(135deg, #E7F4E9, #F8FFF8);
 }
 
-/* -------------------- SEARCH -------------------- */
+/* SEARCH */
 .home-search-section,
 .products-search-section {
     width: 100%;
@@ -279,16 +280,16 @@ a {
     padding: 10px 19px;
     display: flex;
     align-items: center;
-    background: rgba(255, 255, 255, .94);
+    background: rgba(255,255,255,.94);
     border: 1px solid #E5DACA;
     border-radius: 40px;
-    box-shadow: 0 7px 23px rgba(65, 38, 20, .065);
-    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    box-shadow: 0 7px 23px rgba(65,38,20,.065);
+    transition: .2s ease;
 }
 
 .search-box:focus-within {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(201, 162, 39, .10), 0 9px 25px rgba(65, 38, 20, .08);
+    box-shadow: 0 0 0 3px rgba(201,162,39,.10), 0 9px 25px rgba(65,38,20,.08);
     transform: translateY(-1px);
 }
 
@@ -307,14 +308,14 @@ a {
     outline: 0;
     color: var(--text);
     background: transparent;
-    font-size: 17px;
+    font-size: 19px;
 }
 
 .search-box input::placeholder {
     color: #B0A79D;
 }
 
-/* -------------------- HOME CATEGORY SECTION -------------------- */
+/* HOME CATEGORY SECTION */
 .home-section {
     width: 100%;
     max-width: 1400px;
@@ -335,15 +336,21 @@ a {
 .products-title,
 .subcategory-title,
 .products-topbar .section-title {
-    color: var(--brown-dark);
-    font-family: 'Playfair Display', serif;
-    font-weight: 700;
+    color: #492717;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 800;
+    text-shadow:
+        1px 1px 0 #FFF1D7,
+        2px 2px 0 #D9B77C,
+        3px 4px 0 #B78B50,
+        4px 5px 8px rgba(65,35,15,.28);
 }
 
 .home-section-heading h2 {
     margin-top: 5px;
-    font-size: clamp(30px, 4vw, 39px);
-    line-height: 1.12;
+    font-size: clamp(36px, 5vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -1px;
 }
 
 .home-section-heading > div:first-child::after {
@@ -368,24 +375,19 @@ a {
     border-radius: 50%;
     color: #FFF;
     background: linear-gradient(135deg, #75482B, #4F2D1A);
-    box-shadow: 0 8px 20px rgba(65, 38, 20, .19);
+    box-shadow: 0 8px 20px rgba(65,38,20,.19);
     font-size: 24px;
     cursor: pointer;
-    transition: transform .2s ease, box-shadow .2s ease;
+    transition: .2s ease;
 }
 
 .heading-arrow:hover,
 .back-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 11px 24px rgba(65, 38, 20, .23);
+    box-shadow: 0 11px 24px rgba(65,38,20,.23);
 }
 
-.heading-arrow:active,
-.back-btn:active {
-    transform: scale(.94);
-}
-
-/* -------------------- CATEGORY / SUBCATEGORY GRID -------------------- */
+/* CATEGORY GRID */
 .category-grid,
 .premium-subcategory-grid {
     width: 100%;
@@ -409,9 +411,9 @@ a {
     background: linear-gradient(180deg, #FFFFFF 0%, #FFFCF7 100%);
     border: 1px solid #E5D9C7;
     border-radius: 22px;
-    box-shadow: 0 8px 22px rgba(65, 38, 20, .07);
+    box-shadow: 0 8px 22px rgba(65,38,20,.07);
     cursor: pointer;
-    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    transition: .22s ease;
 }
 
 .category-card::before {
@@ -429,7 +431,7 @@ a {
 .category-card:hover {
     transform: translateY(-3px);
     border-color: #D6B45A;
-    box-shadow: 0 13px 28px rgba(65, 38, 20, .11);
+    box-shadow: 0 13px 28px rgba(65,38,20,.11);
 }
 
 .category-card img {
@@ -451,25 +453,23 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--brown) !important;
+    color: #60351F !important;
     font-family: 'Outfit', sans-serif;
     font-size: 17px !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     line-height: 1.2;
     text-align: center;
+    text-shadow:
+        1px 1px 0 #FFF0D2,
+        2px 2px 3px rgba(80,45,20,.20);
 }
 
-/* Subcategory-specific refinement */
 .premium-subcategory-grid .category-card {
     border-radius: 21px;
     background: linear-gradient(180deg, #FFFFFF, #FAF4E9);
 }
 
-.premium-subcategory-grid .category-card h3 {
-    font-size: 16px !important;
-}
-
-/* -------------------- WHY JYOTI -------------------- */
+/* WHY JYOTI */
 .trust-section {
     width: 100%;
     max-width: 1400px;
@@ -506,7 +506,7 @@ a {
     background: linear-gradient(180deg, #FFFFFF, #FBF6EF);
     border: 1px solid #E5D9C7;
     border-radius: 21px;
-    box-shadow: 0 7px 22px rgba(65, 38, 20, .06);
+    box-shadow: 0 7px 22px rgba(65,38,20,.06);
 }
 
 .trust-icon {
@@ -528,9 +528,11 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--brown);
+    color: #60351F;
     font-size: 19px;
+    font-weight: 800;
     line-height: 1.2;
+    text-shadow: 1px 1px 0 #FFF0D2;
 }
 
 .trust-card p {
@@ -539,13 +541,13 @@ a {
     line-height: 1.5;
 }
 
-/* -------------------- BRAND MESSAGE -------------------- */
+/* BRAND MESSAGE */
 .brand-message {
     width: 100%;
     color: #FFF;
     text-align: center;
     background:
-        radial-gradient(ellipse at 50% 0%, rgba(232, 206, 125, .15), transparent 60%),
+        radial-gradient(ellipse at 50% 0%, rgba(232,206,125,.15), transparent 60%),
         linear-gradient(135deg, #4A2A19, #75472A);
     border-top: 4px solid var(--gold);
 }
@@ -561,17 +563,18 @@ a {
     color: #E8CE7D;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 3.5px;
+    letter-spacing: 3px;
+    text-shadow: none;
 }
 
 .brand-message-inner h2 {
     margin-top: 14px;
-    color: #FFFDF8;
+    color: #F8E9CE !important;
     font-family: 'Playfair Display', serif;
     font-size: clamp(34px, 5vw, 49px);
     font-weight: 700;
     line-height: 1.12;
-    text-shadow: 0 5px 18px rgba(0, 0, 0, .20);
+    text-shadow: none !important;
 }
 
 .brand-message-inner p {
@@ -580,9 +583,10 @@ a {
     color: #F3E8DB;
     font-size: 15px;
     line-height: 1.65;
+    text-shadow: none;
 }
 
-/* -------------------- SUBCATEGORY PAGE -------------------- */
+/* SUBCATEGORY PAGE */
 .subcategory-page-header,
 .products-page-header {
     width: 100%;
@@ -615,7 +619,7 @@ a {
     padding: 0 20px 55px;
 }
 
-/* -------------------- PRODUCTS PAGE -------------------- */
+/* PRODUCTS PAGE */
 .products-page {
     width: 100%;
     min-height: calc(100vh - 160px);
@@ -645,7 +649,7 @@ a {
     font-size: 16px;
 }
 
-/* -------------------- PRODUCT GRID -------------------- */
+/* PRODUCT GRID */
 .product-grid {
     width: 100%;
     display: grid;
@@ -655,7 +659,7 @@ a {
     gap: 15px;
 }
 
-/* -------------------- PRODUCT CARD -------------------- */
+/* PRODUCT CARD */
 .product-card.premium-product-card {
     position: relative;
     width: 100%;
@@ -671,8 +675,8 @@ a {
     background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF9 75%, #FBF5EB 100%) !important;
     border: 1px solid #E4D6BD !important;
     border-radius: 22px !important;
-    box-shadow: 0 9px 24px rgba(70, 42, 23, .08);
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    box-shadow: 0 9px 24px rgba(70,42,23,.08);
+    transition: .2s ease;
 }
 
 .product-card.premium-product-card::before {
@@ -692,7 +696,7 @@ a {
     position: absolute;
     z-index: 1;
     inset: 6px;
-    border: 1px solid rgba(201, 162, 39, .13);
+    border: 1px solid rgba(201,162,39,.13);
     border-radius: 17px;
     pointer-events: none;
 }
@@ -700,10 +704,10 @@ a {
 .product-card.premium-product-card:hover {
     transform: translateY(-3px);
     border-color: #D6B45A !important;
-    box-shadow: 0 14px 30px rgba(70, 42, 23, .12);
+    box-shadow: 0 14px 30px rgba(70,42,23,.12);
 }
 
-/* Product image */
+/* PRODUCT IMAGE */
 .product-card.premium-product-card .product-image-wrap {
     position: relative;
     z-index: 3;
@@ -729,7 +733,7 @@ a {
     transform: scale(1.02);
 }
 
-/* Product information */
+/* PRODUCT INFORMATION */
 .product-card.premium-product-card .product-info {
     position: relative;
     z-index: 3;
@@ -776,15 +780,19 @@ a {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    color: #60391F !important;
+    color: #60351F !important;
     font-family: 'Outfit', sans-serif;
     font-size: 17px !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     line-height: 1.15 !important;
     text-align: center;
+    text-shadow:
+        1px 1px 0 #FFF0D2,
+        2px 2px 0 #D9B77C,
+        3px 3px 5px rgba(80,45,20,.25);
 }
 
-/* Weight and price */
+/* WEIGHT AND PRICE */
 .product-card.premium-product-card .product-meta {
     width: 94%;
     min-height: 40px;
@@ -837,7 +845,7 @@ a {
     white-space: nowrap !important;
 }
 
-/* Product action */
+/* ADD TO CART */
 .product-card.premium-product-card .product-action {
     position: relative;
     z-index: 5;
@@ -863,13 +871,11 @@ a {
     border-radius: 24px !important;
     color: #FFF !important;
     background: linear-gradient(135deg, #754522, #4E2A18) !important;
-    box-shadow: 0 7px 16px rgba(91, 50, 29, .19);
+    box-shadow: 0 7px 16px rgba(91,50,29,.19);
     font-size: 15px !important;
     font-weight: 700 !important;
-    line-height: 1 !important;
     cursor: pointer !important;
     appearance: none !important;
-    transition: transform .18s ease, box-shadow .18s ease;
 }
 
 .product-card.premium-product-card .premium-add-btn:active {
@@ -916,7 +922,43 @@ a {
     font-weight: 700 !important;
 }
 
-/* -------------------- EMPTY SEARCH -------------------- */
+/* SHARE PRODUCT BUTTON */
+.product-card.premium-product-card .share-product-btn {
+    position: relative;
+    z-index: 6;
+    width: 92%;
+    max-width: 230px;
+    min-height: 39px;
+    margin: 9px auto 2px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid #C9A227;
+    border-radius: 22px;
+    color: #6B4226;
+    background: linear-gradient(135deg, #FFFDF7, #F4E8CF);
+    box-shadow: 0 4px 12px rgba(91,50,29,.08);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.product-card.premium-product-card .share-product-btn:hover {
+    color: #FFF;
+    background: linear-gradient(135deg, #754522, #4E2A18);
+    box-shadow: 0 7px 16px rgba(91,50,29,.18);
+    transform: translateY(-1px);
+}
+
+.product-card.premium-product-card .share-product-btn:active {
+    transform: scale(.97);
+}
+
+/* EMPTY SEARCH */
 .empty-search {
     width: 100%;
     padding: 55px 20px;
@@ -939,7 +981,7 @@ a {
     color: #888;
 }
 
-/* -------------------- FLOATING CART -------------------- */
+/* FLOATING CART */
 .floating-cart {
     position: fixed;
     z-index: 9999;
@@ -954,7 +996,7 @@ a {
     border-radius: 50%;
     color: #FFF;
     background: linear-gradient(135deg, #75482B, #4F2D1A);
-    box-shadow: 0 10px 27px rgba(60, 35, 20, .27);
+    box-shadow: 0 10px 27px rgba(60,35,20,.27);
     font-size: 24px;
     cursor: pointer;
 }
@@ -975,7 +1017,7 @@ a {
     font-weight: 700;
 }
 
-/* -------------------- CART PAGE -------------------- */
+/* CART PAGE */
 .cart-container {
     width: 100%;
     max-width: 1000px;
@@ -1104,7 +1146,7 @@ a {
     cursor: pointer;
 }
 
-/* -------------------- EMPTY CART -------------------- */
+/* EMPTY CART */
 .empty-cart {
     padding: 80px 20px;
     text-align: center;
@@ -1120,7 +1162,7 @@ a {
     color: #777;
 }
 
-/* -------------------- IMAGE MODAL -------------------- */
+/* IMAGE MODAL */
 .image-modal {
     position: fixed;
     z-index: 99999;
@@ -1128,7 +1170,7 @@ a {
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, .94);
+    background: rgba(0,0,0,.94);
 }
 
 .image-modal.show {
@@ -1156,7 +1198,7 @@ a {
     cursor: pointer;
 }
 
-/* -------------------- FOOTER -------------------- */
+/* FOOTER */
 .footer {
     width: 100%;
     margin-top: auto;
@@ -1165,7 +1207,7 @@ a {
     text-align: center;
     background: linear-gradient(135deg, #FFFDF9 0%, #F8EDDD 100%);
     border-top: 4px solid var(--gold);
-    box-shadow: 0 -6px 22px rgba(60, 35, 20, .055);
+    box-shadow: 0 -6px 22px rgba(60,35,20,.055);
 }
 
 .footer h3 {
@@ -1173,7 +1215,7 @@ a {
     color: var(--brown);
     font-family: 'Playfair Display', serif;
     font-size: 27px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 .footer p {
@@ -1208,14 +1250,14 @@ a {
     justify-content: center;
     gap: 8px;
     overflow: hidden;
-    border: 1.5px solid rgba(255, 255, 255, .28);
+    border: 1.5px solid rgba(255,255,255,.28);
     border-radius: 17px;
     color: #FFF !important;
     text-decoration: none !important;
     font-size: 16px;
     font-weight: 700;
-    box-shadow: 0 8px 19px rgba(60, 35, 20, .17);
-    transition: transform .2s ease, box-shadow .2s ease;
+    box-shadow: 0 8px 19px rgba(60,35,20,.17);
+    transition: .2s ease;
 }
 
 .footer-buttons .call-btn {
@@ -1231,12 +1273,7 @@ a {
 .footer-buttons .call-btn:hover,
 .footer-buttons .whatsapp-btn-footer:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(60, 35, 20, .22);
-}
-
-.footer-buttons .call-btn:active,
-.footer-buttons .whatsapp-btn-footer:active {
-    transform: scale(.97);
+    box-shadow: 0 12px 24px rgba(60,35,20,.22);
 }
 
 .footer .copyright {
@@ -1245,9 +1282,7 @@ a {
     font-size: 12px !important;
 }
 
-/* -------------------- WELCOME SCREEN SUPPORT --------------------
-   Retains styling for welcome markup if api.js or another page adds it.
------------------------------------------------------------------- */
+/* WELCOME SCREEN */
 .welcome-overlay {
     position: fixed;
     z-index: 999999;
@@ -1275,7 +1310,7 @@ a {
     background: linear-gradient(180deg, #FFF, #FFF8EC);
     border: 1.5px solid #D9B85A;
     border-radius: 25px;
-    box-shadow: 0 15px 42px rgba(70, 42, 23, .18);
+    box-shadow: 0 15px 42px rgba(70,42,23,.18);
     animation: welcomeCardIn .7s ease both;
 }
 
@@ -1290,7 +1325,7 @@ a {
     display: block;
     object-fit: contain;
     pointer-events: none;
-    filter: drop-shadow(0 7px 13px rgba(70, 42, 23, .18));
+    filter: drop-shadow(0 7px 13px rgba(70,42,23,.18));
     animation: welcomeFloat 2s ease-in-out infinite;
 }
 
@@ -1344,11 +1379,15 @@ a {
 }
 
 @keyframes jyotiLogoGlow {
-    0%, 100% { box-shadow: 0 8px 24px rgba(60,35,20,.14), 0 0 0 rgba(201,162,39,0); }
-    50% { box-shadow: 0 8px 24px rgba(60,35,20,.14), 0 0 18px rgba(201,162,39,.24); }
+    0%, 100% {
+        box-shadow: 0 8px 24px rgba(60,35,20,.14), 0 0 0 rgba(201,162,39,0);
+    }
+    50% {
+        box-shadow: 0 8px 24px rgba(60,35,20,.14), 0 0 18px rgba(201,162,39,.24);
+    }
 }
 
-/* -------------------- MOBILE -------------------- */
+/* MOBILE */
 @media (max-width: 768px) {
     .brand-wrap {
         padding: 16px 12px 18px;
@@ -1361,7 +1400,8 @@ a {
     }
 
     .header h1 {
-        font-size: 29px;
+        font-size: clamp(32px, 8vw, 43px);
+        letter-spacing: -.8px;
     }
 
     .header p {
@@ -1405,11 +1445,11 @@ a {
     }
 
     .premium-action-card strong {
-        font-size: 12px;
+        font-size: 15px;
     }
 
     .premium-action-card small {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .premium-action-card > b {
@@ -1447,7 +1487,7 @@ a {
     }
 
     .home-section-heading h2 {
-        font-size: 29px;
+        font-size: clamp(34px, 8vw, 43px);
     }
 
     .heading-arrow,
@@ -1477,10 +1517,6 @@ a {
         min-height: 43px;
         padding: 5px 5px 11px;
         font-size: 15px !important;
-    }
-
-    .premium-subcategory-grid .category-card h3 {
-        font-size: 14px !important;
     }
 
     .trust-section {
@@ -1652,6 +1688,14 @@ a {
         font-size: 14px !important;
     }
 
+    .product-card.premium-product-card .share-product-btn {
+        width: 94%;
+        min-height: 36px;
+        margin-top: 7px;
+        padding: 7px 5px;
+        font-size: 12px;
+    }
+
     .floating-cart {
         right: 13px;
         bottom: 16px;
@@ -1705,7 +1749,7 @@ a {
     }
 }
 
-/* -------------------- SMALL PHONES -------------------- */
+/* SMALL PHONES */
 @media (max-width: 380px) {
     .brand-wrap {
         padding: 14px 10px 16px;
@@ -1717,7 +1761,7 @@ a {
     }
 
     .header h1 {
-        font-size: 25px;
+        font-size: 33px;
     }
 
     .header p {
@@ -1730,10 +1774,17 @@ a {
 
     .premium-action-card {
         min-height: 62px;
+        gap: 8px;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .premium-action-card strong {
+        font-size: 14px;
     }
 
     .home-section-heading h2 {
-        font-size: 27px;
+        font-size: 31px;
     }
 
     .category-grid,
@@ -1782,7 +1833,7 @@ a {
     }
 }
 
-/* -------------------- DESKTOP -------------------- */
+/* DESKTOP */
 @media (min-width: 992px) {
     .brand-wrap {
         padding: 25px 20px 27px;
@@ -1817,7 +1868,7 @@ a {
     }
 }
 
-/* -------------------- ACCESSIBILITY -------------------- */
+/* ACCESSIBILITY */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -1828,431 +1879,3 @@ a {
         transition-duration: .01ms !important;
     }
 }
-
-/* =========================================================
-   JYOTI TYPOGRAPHY UPGRADE — INSPIRED BY THE SHARED REFERENCE
-   Keeps the existing ivory / gold / brown design and layout.
-========================================================= */
-
-.header h1 {
-    font-family: 'Playfair Display', serif;
-    font-weight: 800;
-    letter-spacing: -1.1px;
-    text-shadow: 0 2px 0 rgba(255,255,255,.95), 0 5px 16px rgba(67,39,25,.14);
-}
-
-.header p {
-    font-family: 'Outfit', sans-serif;
-    font-weight: 700;
-    letter-spacing: 1.8px;
-}
-
-.section-kicker {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(11px, 1.5vw, 14px);
-    font-weight: 800;
-    letter-spacing: 2.8px;
-    color: #A77D35;
-}
-
-.home-section-heading h2,
-.trust-heading h2,
-.products-title,
-.subcategory-title,
-.products-topbar .section-title {
-    font-family: 'Playfair Display', serif;
-    font-weight: 800;
-    letter-spacing: -1.2px;
-    text-shadow: 0 3px 0 rgba(255,255,255,.8), 0 7px 18px rgba(67,39,25,.10);
-}
-
-.home-section-heading h2 {
-    font-size: clamp(36px, 5.4vw, 54px);
-    line-height: 1.08;
-}
-
-.trust-heading h2,
-.brand-message-inner h2 {
-    font-size: clamp(34px, 5vw, 50px);
-    line-height: 1.12;
-}
-
-.category-card h3,
-.premium-subcategory-grid .category-card h3 {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(15px, 2vw, 19px) !important;
-    font-weight: 800 !important;
-    letter-spacing: -.25px;
-    color: #56331F !important;
-    text-shadow: 0 1px 0 rgba(255,255,255,.9);
-}
-
-.premium-action-copy strong {
-    font-family: 'Outfit', sans-serif;
-    font-weight: 800;
-    letter-spacing: -.35px;
-}
-
-.brand-message-inner span {
-    font-weight: 800;
-    letter-spacing: 2.4px;
-}
-
-.footer h3 {
-    font-family: 'Playfair Display', serif;
-    font-weight: 800;
-}
-
-@media (max-width: 768px) {
-    .header h1 {
-        font-size: clamp(32px, 8vw, 43px);
-        letter-spacing: -.8px;
-    }
-
-    .home-section-heading h2 {
-        font-size: clamp(34px, 8vw, 43px);
-        letter-spacing: -.9px;
-    }
-
-    .trust-heading h2,
-    .brand-message-inner h2 {
-        font-size: clamp(31px, 7.5vw, 40px);
-    }
-
-    .section-kicker {
-        letter-spacing: 2.2px;
-    }
-
-    .category-card h3,
-    .premium-subcategory-grid .category-card h3 {
-        font-size: 15px !important;
-        font-weight: 800 !important;
-    }
-}
-
-@media (max-width: 380px) {
-    .home-section-heading h2 {
-        font-size: 31px;
-    }
-
-    .category-card h3,
-    .premium-subcategory-grid .category-card h3 {
-        font-size: 14px !important;
-    }
-}
-
-/* =========================================================
-   JYOTI HOMEPAGE — PREMIUM BOLD PREVIEW FINISH
-   Typography and text treatment only; existing layout,
-   images, product cards, cart and API behavior are preserved.
-========================================================= */
-
-.header h1 {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(36px, 7vw, 58px);
-    font-weight: 800;
-    letter-spacing: -1.7px;
-    line-height: 1.08;
-    color: #542A16;
-    text-shadow: 0 2px 0 #FFF, 0 5px 12px rgba(66, 35, 17, .16);
-}
-
-.header p {
-    font-size: clamp(13px, 2.4vw, 18px);
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    color: #92765B;
-}
-
-.premium-action-card strong {
-    font-size: clamp(16px, 2.5vw, 22px);
-    font-weight: 800;
-    line-height: 1.12;
-    letter-spacing: -.55px;
-    color: #542A16;
-}
-
-.premium-action-card small {
-    font-size: clamp(12px, 1.8vw, 15px);
-    font-weight: 500;
-}
-
-.search-box input {
-    font-size: clamp(18px, 3vw, 25px);
-    font-weight: 500;
-    letter-spacing: -.25px;
-}
-
-.home-section-heading h2 {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(39px, 7vw, 58px);
-    font-weight: 800;
-    letter-spacing: -1.5px;
-    line-height: 1.06;
-    color: #4B2819;
-    text-shadow: 0 3px 0 rgba(255,255,255,.95), 0 7px 16px rgba(67,39,25,.12);
-}
-
-.section-kicker {
-    font-size: clamp(12px, 2vw, 16px);
-    font-weight: 800;
-    letter-spacing: 2.5px;
-    color: #A77C35;
-}
-
-.category-card h3,
-.premium-subcategory-grid .category-card h3 {
-    font-size: clamp(16px, 2.4vw, 21px) !important;
-    font-weight: 800 !important;
-    letter-spacing: -.35px;
-    color: #542A16 !important;
-}
-
-.trust-card h3 {
-    font-weight: 800;
-    letter-spacing: -.3px;
-}
-
-.footer h3 {
-    font-size: 25px;
-    letter-spacing: -.5px;
-}
-
-@media (max-width: 768px) {
-    .brand-wrap {
-        gap: 9px;
-        padding-top: 18px;
-        padding-bottom: 22px;
-    }
-
-    .header h1 {
-        font-size: clamp(34px, 8.4vw, 48px);
-        letter-spacing: -1.15px;
-    }
-
-    .header p {
-        font-size: clamp(12px, 3.2vw, 16px);
-        letter-spacing: 1.1px;
-    }
-
-    .premium-action-card strong {
-        font-size: clamp(15px, 4vw, 19px);
-    }
-
-    .premium-action-card small {
-        font-size: 12px;
-    }
-
-    .home-section-heading h2 {
-        font-size: clamp(36px, 9vw, 48px);
-        letter-spacing: -1.1px;
-    }
-
-    .section-kicker {
-        font-size: 12px;
-        letter-spacing: 2px;
-    }
-
-    .category-card h3,
-    .premium-subcategory-grid .category-card h3 {
-        font-size: clamp(15px, 3.8vw, 18px) !important;
-        font-weight: 800 !important;
-    }
-}
-
-@media (max-width: 380px) {
-    .header h1 { font-size: 33px; }
-    .home-section-heading h2 { font-size: 34px; }
-    .premium-action-card { gap: 8px; padding-left: 10px; padding-right: 10px; }
-    .premium-action-card strong { font-size: 14px; }
-}
-
-
-/* PREMIUM EMBOSSED TYPOGRAPHY */
-
-.brand-text h1,
-.home-section-heading h2,
-.trust-heading h2,
-.brand-message-inner h2 {
-    color: #603719;
-    text-shadow:
-        1px 1px 0 #fff0cf,
-        2px 2px 0 #d8b77a,
-        3px 4px 5px rgba(65, 35, 15, 0.28);
-    font-weight: 800;
-}
-
-.premium-action-copy strong,
-.category-card h3,
-.trust-card h3 {
-    color: #653b20;
-    text-shadow:
-        1px 1px 0 #fff4df,
-        2px 2px 3px rgba(80, 45, 20, 0.20);
-    font-weight: 800;
-}
-
-.section-kicker {
-    color: #a77b32;
-    font-weight: 800;
-    letter-spacing: 3px;
-    text-shadow: 1px 1px 1px #f5e5c5;
-}
-
-
-
-/* =====================================
-   JYOTI GRUH UDHYOG
-   PREMIUM 3D EMBOSSED TYPOGRAPHY
-===================================== */
-
-/* Main Brand Heading */
-.brand-text h1 {
-    font-family: 'Playfair Display', serif !important;
-    font-weight: 800 !important;
-    color: #60351f !important;
-    text-shadow:
-        1px 1px 0 #f7e8cc,
-        2px 2px 0 #d9b77c,
-        3px 3px 0 #b78b50,
-        4px 5px 7px rgba(65, 35, 15, 0.30) !important;
-}
-
-/* Our Products Heading */
-.home-section-heading h2,
-.trust-heading h2,
-.brand-message-inner h2 {
-    font-family: 'Playfair Display', serif !important;
-    font-weight: 800 !important;
-    color: #492717 !important;
-    text-shadow:
-        1px 1px 0 #fff1d7,
-        2px 2px 0 #d9b77c,
-        3px 4px 0 #b78b50,
-        4px 5px 8px rgba(65, 35, 15, 0.28) !important;
-}
-
-/* Explore Menu and WhatsApp */
-.premium-action-copy strong {
-    font-family: 'Outfit', sans-serif !important;
-    font-weight: 800 !important;
-    color: #633b21 !important;
-    text-shadow:
-        1px 1px 0 #fff0d2,
-        2px 2px 3px rgba(80, 45, 20, 0.22);
-}
-
-/* Section Small Heading */
-.section-kicker {
-    color: #a77b32 !important;
-    font-weight: 800 !important;
-    letter-spacing: 3px !important;
-    text-shadow: 1px 1px 1px #f4e4c4;
-}
-
-/* Product Category Text */
-.category-grid h3 {
-    color: #60351f !important;
-    font-weight: 800 !important;
-    text-shadow:
-        1px 1px 0 #fff0d2,
-        2px 2px 3px rgba(80, 45, 20, 0.25);
-}
-
-/* Mobile Responsive */
-@media (max-width: 600px) {
-    .brand-text h1 {
-        text-shadow:
-            1px 1px 0 #f7e8cc,
-            2px 2px 0 #d9b77c,
-            3px 4px 5px rgba(65, 35, 15, 0.25) !important;
-    }
-
-    .home-section-heading h2 {
-        text-shadow:
-            1px 1px 0 #fff1d7,
-            2px 2px 0 #d9b77c,
-            3px 4px 5px rgba(65, 35, 15, 0.25) !important;
-    }
-}
-
-
-/* REMOVE EMBOSS FROM FOOTER TAGLINE */
-
-.brand-message-inner h2 {
-    color: #f8e9ce !important;
-    text-shadow: none !important;
-    -webkit-text-stroke: 0 !important;
-    filter: none !important;
-    font-weight: 700 !important;
-}
-
-
-/* ==========================================
-   JYOTI GRUH UDHYOG
-   GLOBAL GOLDEN BROWN 3D EMBOSS
-========================================== */
-
-/* Main Brand Name */
-.brand-text h1 {
-    color: #60351F !important;
-    font-weight: 800 !important;
-    text-shadow:
-        1px 1px 0 #FFF0D2,
-        2px 2px 0 #D9B77C,
-        3px 3px 0 #B78B50,
-        4px 5px 7px rgba(65,35,15,0.28) !important;
-}
-
-/* Home and Inner Page Headings */
-.home-section-heading h2,
-.trust-heading h2,
-.subcategory-title,
-.products-title,
-.products-topbar .section-title {
-    color: #492717 !important;
-    font-weight: 800 !important;
-    text-shadow:
-        1px 1px 0 #FFF1D7,
-        2px 2px 0 #D9B77C,
-        3px 4px 0 #B78B50,
-        4px 5px 8px rgba(65,35,15,0.28) !important;
-}
-
-/* Category and Subcategory Names */
-.category-card h3,
-.premium-subcategory-grid .category-card h3 {
-    color: #60351F !important;
-    font-weight: 800 !important;
-    text-shadow:
-        1px 1px 0 #FFF0D2,
-        2px 2px 0 #D9B77C,
-        3px 3px 5px rgba(80,45,20,0.25) !important;
-}
-
-/* Product Names */
-.grouped-product-name {
-    color: #60351F !important;
-    font-weight: 800 !important;
-    text-shadow:
-        1px 1px 0 #FFF0D2,
-        2px 2px 0 #D9B77C,
-        3px 3px 5px rgba(80,45,20,0.25) !important;
-}
-
-/* Trust Card Headings */
-.trust-card h3 {
-    color: #60351F !important;
-    font-weight: 800 !important;
-    text-shadow:
-        1px 1px 0 #FFF0D2,
-        2px 2px 3px rgba(80,45,20,0.20) !important;
-}
-
-/* Remove Emboss From Tagline */
-.header p,
-.brand-message-inner p,
-.brand-message-inner span {
-    text-shadow: none !important;
-}
-
