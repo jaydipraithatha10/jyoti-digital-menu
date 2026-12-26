@@ -1,8 +1,8 @@
 
 /* =========================================================
    JYOTI GRUH UDHYOG
-   API.JS V38
-   SMART SEARCH - GUJARATI + HINDI + ENGLISH
+   API.JS V39
+   SMART SEARCH + SHARE PRODUCT
 ========================================================= */
 
 /* CART */
@@ -127,7 +127,7 @@ async function fetchCSV(url) {
 
 /* LOAD DATA */
 async function loadData() {
-    console.log("Jyoti V38: Loading Google Sheets...");
+    console.log("Jyoti V39: Loading Google Sheets...");
 
     const result = await Promise.allSettled([
         fetchCSV(categoryURL),
@@ -164,7 +164,7 @@ async function loadData() {
         productMap.clear();
     }
 
-    console.log("Jyoti V38: DATA READY");
+    console.log("Jyoti V39: DATA READY");
 }
 
 /* CATEGORY LIST */
@@ -281,12 +281,14 @@ function openSubCategory(subCategoryId) {
 
 /* PRODUCT FILTER */
 function getFilteredProducts() {
+    const productId = clean(param("product"));
     const subId = clean(param("sub"));
     const categoryId = clean(param("category"));
 
     return productRows.slice(1).filter(row => {
         if (!row || !row[0] || !active(row[6])) return false;
 
+        if (productId) return clean(row[0]) === productId;
         if (subId) return clean(row[2]) === subId;
         if (categoryId) return clean(row[1]) === categoryId;
 
@@ -459,6 +461,98 @@ function getAllActiveProducts() {
     );
 }
 
+/* SHARE PRODUCT */
+async function shareProduct(id) {
+    id = clean(id);
+
+    const row = getProduct(id);
+
+    if (!row) {
+        alert("Product not found");
+        return;
+    }
+
+    const product = clean(row[3]);
+    const weight = clean(row[4]);
+    const price = Number(row[5]) || 0;
+    const image = clean(row[7]) || "placeholder.webp";
+
+    const productUrl = new URL(
+        "products.html?product=" + encodeURIComponent(id),
+        window.location.href
+    ).href;
+
+    const message =
+`🛍️ *${product}*
+
+⚖️ Weight: ${weight}
+💰 Price: ₹${price}
+
+*Jyoti Gruh Udhyog*
+Rajkot
+
+Taste of Home in Every Bite ❤️
+
+View Product:
+${productUrl}`;
+
+    /* MOBILE SHARE WITH PRODUCT IMAGE */
+    if (navigator.share) {
+        try {
+            const imageUrl = new URL(image, window.location.href).href;
+            const response = await fetch(imageUrl);
+
+            if (response.ok) {
+                const blob = await response.blob();
+
+                const extension =
+                    blob.type.includes("png") ? "png" :
+                    blob.type.includes("webp") ? "webp" : "jpg";
+
+                const file = new File(
+                    [blob],
+                    "jyoti-product-" + id + "." + extension,
+                    { type: blob.type || "image/jpeg" }
+                );
+
+                if (
+                    navigator.canShare &&
+                    navigator.canShare({ files: [file] })
+                ) {
+                    await navigator.share({
+                        title: product,
+                        text: message,
+                        files: [file]
+                    });
+                    return;
+                }
+            }
+        } catch (error) {
+            if (error.name === "AbortError") return;
+            console.log("Image share unavailable:", error);
+        }
+
+        /* SHARE TEXT + LINK */
+        try {
+            await navigator.share({
+                title: product,
+                text: message,
+                url: productUrl
+            });
+            return;
+        } catch (error) {
+            if (error.name === "AbortError") return;
+            console.log("Text share unavailable:", error);
+        }
+    }
+
+    /* WHATSAPP FALLBACK */
+    window.open(
+        "https://wa.me/?text=" + encodeURIComponent(message),
+        "_blank"
+    );
+}
+
 /* PRODUCT CARD */
 function createProductCard(row) {
     const id = clean(row[0]);
@@ -516,6 +610,14 @@ function createProductCard(row) {
                 <div class="product-action" id="cart-${id}">
                     ${action}
                 </div>
+
+                <button
+                    class="share-product-btn"
+                    type="button"
+                    onclick="shareProduct('${id}')"
+                >
+                    ↗ Share Product
+                </button>
             </div>
         </article>
     `;
@@ -526,6 +628,8 @@ function loadProducts(searchText = "") {
     const list = document.getElementById("productList");
     if (!list) return;
 
+    const sharedProductId = clean(param("product"));
+
     const rawSearch = searchText || param("search");
     const search = normalizeSearch(rawSearch);
     const searchLength = countSearchCharacters(rawSearch);
@@ -535,6 +639,12 @@ function loadProducts(searchText = "") {
     let products = isSearching
         ? getAllActiveProducts()
         : getFilteredProducts();
+
+    if (sharedProductId) {
+        products = products.filter(row =>
+            clean(row[0]) === sharedProductId
+        );
+    }
 
     if (isSearching) {
         products = products.filter(row =>
@@ -557,14 +667,20 @@ function loadProducts(searchText = "") {
     const heading = document.querySelector(".section-title");
 
     if (heading) {
+        const title = sharedProductId
+            ? "Shared Product"
+            : isSearching
+                ? "Search Results"
+                : "All Products";
+
         heading.innerHTML = `
-            🛍️ ${isSearching ? "Search Results" : "All Products"}
+            🛍️ ${title}
             <span class="product-count">${products.length}</span>
         `;
     }
 }
 
-/* SEARCH V38 */
+/* SEARCH V39 */
 function initSearch() {
     const searchBox = document.getElementById("searchBox");
     if (!searchBox) return;
@@ -855,7 +971,7 @@ function closeImage() {
 
 /* INITIALIZE */
 async function initializePage() {
-    console.log("Jyoti Gruh Udhyog V38 START");
+    console.log("Jyoti Gruh Udhyog V39 START");
 
     try {
         await loadData();
@@ -867,9 +983,9 @@ async function initializePage() {
         updateCartButton();
         initSearch();
 
-        console.log("Jyoti V38 READY");
+        console.log("Jyoti V39 READY");
     } catch (error) {
-        console.error("Jyoti V38 ERROR:", error);
+        console.error("Jyoti V39 ERROR:", error);
     }
 }
 
