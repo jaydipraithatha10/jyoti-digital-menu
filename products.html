@@ -1,71 +1,65 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Products | Jyoti Gruh Udhyog</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<!-- GOOGLE FONT -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<link
-    rel="preconnect"
-    href="https://fonts.googleapis.com"
->
+<link rel="stylesheet" href="style.css?v=22">
 
-<link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossorigin
->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6B4226">
 
-<link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
->
+<style>
+.website-navigation {
+    display: none;
+    width: 94%;
+    max-width: 500px;
+    margin: 5px auto 22px;
+    text-align: center;
+}
 
+.website-navigation.show {
+    display: block;
+}
 
-<!-- CSS -->
+.visit-website-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 12px;
+    border: 1px solid #C9A227;
+    border-radius: 25px;
+    color: #fff;
+    background: linear-gradient(135deg, #754522, #4E2A18);
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 5px 14px rgba(91,50,29,.15);
+}
 
-<link
-    rel="stylesheet"
-    href="style.css?v=22"
->
-
-
-<!-- PWA -->
-
-<link
-    rel="manifest"
-    href="manifest.json"
->
-
-<meta
-    name="theme-color"
-    content="#6B4226"
->
-
+.home-back-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: #754522;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+</style>
 </head>
-
 
 <body>
 
-
-<!-- =====================================================
-     HEADER
-===================================================== -->
-
 <header class="header">
-
     <div class="brand-wrap">
-
         <img
             src="logo.webp"
             class="logo"
@@ -73,51 +67,29 @@
             width="70"
             height="70"
             loading="eager"
-            decoding="async"
         >
 
         <div class="brand-text">
-
-            <h1>
-                Jyoti Gruh Udhyog
-            </h1>
-
-            <p>
-                Taste Of Home In Every Bite
-            </p>
-
+            <h1>Jyoti Gruh Udhyog</h1>
+            <p>Taste Of Home In Every Bite</p>
         </div>
-
     </div>
-
 </header>
 
-
-
-<!-- =====================================================
-     MAIN
-===================================================== -->
-
 <main class="products-page">
-
-
-    <!-- =================================================
-         PAGE HEADER
-    ================================================== -->
 
     <section class="products-page-header">
 
         <button
             class="back-btn"
-            onclick="history.back()"
-            aria-label="Go Back"
+            onclick="window.location.href='index.html'"
+            aria-label="Back to Home"
+            type="button"
         >
             ←
         </button>
 
-
         <div class="products-heading">
-
             <span class="section-kicker">
                 FRESH FROM OUR KITCHEN
             </span>
@@ -125,24 +97,13 @@
             <h2 class="products-title">
                 Our Products
             </h2>
-
         </div>
 
     </section>
 
-
-
-    <!-- =================================================
-         SEARCH
-    ================================================== -->
-
     <section class="products-search-section">
-
         <div class="search-box">
-
-            <span class="search-icon">
-                🔍
-            </span>
+            <span class="search-icon">🔍</span>
 
             <input
                 type="text"
@@ -150,23 +111,13 @@
                 placeholder="Search Products..."
                 autocomplete="off"
             >
-
         </div>
-
     </section>
-
-
-
-    <!-- =================================================
-         PRODUCT SECTION
-    ================================================= -->
 
     <section class="products-section">
 
         <div class="products-topbar">
-
             <div>
-
                 <span class="section-kicker">
                     JYOTI COLLECTION
                 </span>
@@ -174,13 +125,8 @@
                 <h2 class="section-title">
                     🛍️ All Products
                 </h2>
-
             </div>
-
         </div>
-
-
-        <!-- PRODUCT LIST -->
 
         <div
             id="productList"
@@ -189,56 +135,44 @@
 
     </section>
 
+    <!-- FULL WEBSITE NAVIGATION -->
+    <div id="websiteNavigation" class="website-navigation">
+
+        <a href="index.html" class="visit-website-btn">
+            🏠 Visit Full Website
+        </a>
+
+        <a href="index.html" class="home-back-link">
+            ← Back to Jyoti Home Page
+        </a>
+
+    </div>
 
 </main>
 
-
-
-<!-- =====================================================
-     FLOATING CART
-===================================================== -->
-
+<!-- FLOATING CART -->
 <div
     id="viewCartBtn"
     class="floating-cart"
     onclick="location.href='cart.html'"
     style="display:none;"
 >
-
     🛒
-
-    <span id="cartCount">
-        0
-    </span>
-
+    <span id="cartCount">0</span>
 </div>
 
-
-
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
+<!-- FOOTER -->
 <footer class="footer">
 
-    <h3>
-        Jyoti Gruh Udhyog
-    </h3>
+    <h3>Jyoti Gruh Udhyog</h3>
 
-    <p>
-        Taste Of Home In Every Bite
-    </p>
-
+    <p>Taste Of Home In Every Bite</p>
 
     <div class="footer-buttons">
 
-        <a
-            href="tel:+919712149344"
-            class="call-btn"
-        >
+        <a href="tel:+919712149344" class="call-btn">
             📞 Call Now
         </a>
-
 
         <a
             href="https://wa.me/919712149344"
@@ -251,32 +185,19 @@
 
     </div>
 
-
     <p class="copyright">
         © 2026 Jyoti Gruh Udhyog
     </p>
 
 </footer>
 
-
-
-<!-- =====================================================
-     IMAGE ZOOM
-===================================================== -->
-
+<!-- IMAGE ZOOM -->
 <div
     id="imageModal"
     class="image-modal"
     onclick="closeImage()"
 >
-
-    <span
-        class="close-image"
-        onclick="closeImage()"
-    >
-        ×
-    </span>
-
+    <span class="close-image" onclick="closeImage()">×</span>
 
     <img
         id="zoomImage"
@@ -284,56 +205,37 @@
         alt="Product Image"
         onclick="event.stopPropagation()"
     >
-
 </div>
 
+<!-- API -->
+<script src="api.js?v=39" defer></script>
 
-
-<!-- =====================================================
-     API
-===================================================== -->
-
-<script
-    src="api.js?v=35"
-    defer
-></script>
-
-
-
-<!-- =====================================================
-     SERVICE WORKER
-===================================================== -->
-
+<!-- SHOW HOME BUTTON ONLY FOR SHARED PRODUCT -->
 <script>
+(function () {
+    const params = new URLSearchParams(window.location.search);
 
-if("serviceWorker" in navigator){
+    if (params.get("product")) {
+        const navigation = document.getElementById("websiteNavigation");
 
-    window.addEventListener(
-        "load",
-        function(){
-
-            navigator
-                .serviceWorker
-                .register("service-worker.js")
-                .then(
-                    () =>
-                        console.log(
-                            "Service Worker Registered"
-                        )
-                )
-                .catch(
-                    err =>
-                        console.log(err)
-                );
-
+        if (navigation) {
+            navigation.classList.add("show");
         }
-    );
-
-}
-
+    }
+})();
 </script>
 
+<!-- SERVICE WORKER -->
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker
+            .register("service-worker.js")
+            .then(() => console.log("Service Worker Registered"))
+            .catch(err => console.log(err));
+    });
+}
+</script>
 
 </body>
-
 </html>
