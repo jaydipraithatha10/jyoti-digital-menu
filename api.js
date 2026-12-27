@@ -1123,3 +1123,94 @@ ${websiteUrl}
     );
 }
 
+
+/* =========================================
+   JYOTI GRUH UDHYOG
+   GA4 COMPLETE EVENT TRACKING V1
+========================================= */
+
+function jyotiTrack(eventName, params = {}) {
+    if (typeof window.gtag === "function") {
+        window.gtag("event", eventName, params);
+    }
+}
+
+/* PAGE TRACKING */
+document.addEventListener("DOMContentLoaded", function () {
+
+    const page = window.location.pathname;
+    const params = new URLSearchParams(window.location.search);
+
+    if (page.includes("category.html")) {
+        jyotiTrack("category_page_view");
+    }
+
+    if (page.includes("products.html")) {
+        jyotiTrack("product_page_view", {
+            category_id: params.get("category") || "",
+            subcategory_id: params.get("sub") || "",
+            shared_product_id: params.get("product") || ""
+        });
+    }
+
+    if (page.includes("cart.html")) {
+        jyotiTrack("cart_view");
+    }
+
+    /* WHATSAPP LINK TRACKING */
+    document.addEventListener("click", function (e) {
+        const link = e.target.closest('a[href*="wa.me"]');
+
+        if (link) {
+            jyotiTrack("whatsapp_click", {
+                link_url: link.href,
+                page_path: page
+            });
+        }
+
+        /* ADD TO CART TRACKING */
+        const button = e.target.closest("[onclick]");
+
+        if (button) {
+            const action = button.getAttribute("onclick") || "";
+            const match = action.match(/addToCart\(['"]([^'"]+)/);
+
+            if (match) {
+                jyotiTrack("add_to_cart", {
+                    product_id: match[1]
+                });
+            }
+
+            if (action.includes("orderWhatsApp")) {
+                jyotiTrack("begin_checkout");
+                jyotiTrack("whatsapp_order_click");
+            }
+
+            if (action.includes("shareProduct")) {
+                jyotiTrack("share_product");
+            }
+        }
+    });
+
+    /* PRODUCT LIST TRACKING */
+    const productList = document.getElementById("productList");
+
+    if (productList) {
+        const observer = new MutationObserver(function () {
+            if (productList.querySelector(".product-card")) {
+                jyotiTrack("view_item_list", {
+                    item_count: productList.querySelectorAll(
+                        ".product-card"
+                    ).length
+                });
+            }
+        });
+
+        observer.observe(productList, {
+            childList: true
+        });
+    }
+
+});
+
+console.log("Jyoti GA4 Tracking V1 Loaded");
