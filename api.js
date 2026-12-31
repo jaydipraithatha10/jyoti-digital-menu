@@ -1,8 +1,9 @@
 
 /* =========================================================
    JYOTI GRUH UDHYOG
-   API.JS V48
-   GUJARATI SMART SEARCH + VOICE SEARCH
+   API.JS V49
+   AUTOMATIC GUJARATI + ENGLISH SMART SEARCH
+   GUJARATI VOICE SEARCH
    WELCOME SPEAKER + CART + GA4 + GOOGLE SHEETS
    PRODUCT SPEAKER REMOVED
 ========================================================= */
@@ -233,7 +234,7 @@ async function fetchCSV(url) {
 }
 
 async function loadData() {
-    console.log("Jyoti V48: Loading Google Sheets...");
+    console.log("Jyoti V49: Loading Google Sheets...");
 
     const result = await Promise.allSettled([
         fetchCSV(categoryURL),
@@ -271,7 +272,7 @@ async function loadData() {
         productMap.clear();
     }
 
-    console.log("Jyoti V48: DATA READY");
+    console.log("Jyoti V49: DATA READY");
 }
 
 
@@ -454,101 +455,169 @@ function getAllActiveProducts() {
 const SEARCH_ALIASES = {
     "ખાખરા": ["khakhra", "kakhra", "khakhara"],
     "ખાખરો": ["khakhra", "kakhra"],
-    "खाखरा": ["khakhra", "kakhra"],
-
-    "કચોરી": ["kachori", "kachoree"],
-    "कचौरी": ["kachori", "kachoree"],
-
+    "ખાખરી": ["khakhri", "khakhra"],
+    "કચોરી": ["kachori"],
     "મેથી": ["methi"],
-    "मेथी": ["methi"],
-
     "બાજરી": ["bajri", "bajra"],
-    "બાજરા": ["bajra", "bajri"],
-    "बाजरी": ["bajri", "bajra"],
-
     "જીરા": ["jeera", "jira"],
     "જીરું": ["jeera", "jira"],
-    "जीरा": ["jeera", "jira"],
-
     "મસાલા": ["masala"],
-    "मसाला": ["masala"],
-
     "પાપડ": ["papad"],
-    "पापड़": ["papad"],
-
     "ગાંઠિયા": ["gathiya", "ganthiya"],
-    "गांठिया": ["gathiya", "ganthiya"],
-
     "ચકલી": ["chakli"],
-    "चकली": ["chakli"],
-
     "અડદિયા": ["adadiya", "adadiyo"],
-    "अड़दिया": ["adadiya", "adadiyo"],
-
-    "ખજલી": ["khajli"],
-    "खाजली": ["khajli"],
-
     "ભાખરી": ["bhakhri", "bhakri"],
-    "ભાખરી": ["bhakhri", "bhakri"],
-    "भाखरी": ["bhakhri", "bhakri"],
-
-    "અથાણા": ["pickle", "achar"],
-    "અથાણું": ["pickle", "achar"],
-    "अचार": ["pickle", "achar"],
-
+    "અથાણા": ["achar", "pickle"],
+    "અથાણું": ["achar", "pickle"],
     "કેરી": ["kairi", "mango"],
-    "आम": ["mango", "aam"],
-
-    "ગોળકેરી": ["golkeri", "ગોળ કેરી"],
-    "ગોળ કેરી": ["ગોળકેરી", "golkeri"],
-    "golkeri": ["ગોળકેરી", "ગોળ કેરી"],
-
+    "ગોળકેરી": ["golkeri"],
     "સેવ": ["sev"],
-    "सेव": ["sev"],
-
     "મમરા": ["mamra"],
-    "ममरा": ["mamra"],
-
     "ફરસાણ": ["farsan"],
-    "फरसाण": ["farsan"],
-
     "નમકીન": ["namkeen"],
-    "नमकीन": ["namkeen"],
-
     "મીઠાઈ": ["sweet", "sweets"],
-    "मिठाई": ["sweet", "sweets"],
-
     "કાજુ": ["kaju", "cashew"],
-    "काजू": ["kaju", "cashew"],
-
     "પેડા": ["peda"],
-    "पेड़ा": ["peda"],
-
     "ચેવડો": ["chevdo"],
-    "चिवड़ा": ["chevdo"],
-
     "ખમણ": ["khaman"],
-    "खमण": ["khaman"],
-
     "ઢોકળા": ["dhokla"],
+
+    "खाखरा": ["khakhra"],
+    "कचौरी": ["kachori"],
+    "मेथी": ["methi"],
+    "बाजरी": ["bajri"],
+    "जीरा": ["jeera"],
+    "मसाला": ["masala"],
+    "पापड़": ["papad"],
+    "गांठिया": ["gathiya"],
+    "चकली": ["chakli"],
+    "अड़दिया": ["adadiya"],
+    "भाखरी": ["bhakhri"],
+    "अचार": ["achar", "pickle"],
+    "सेव": ["sev"],
+    "ममरा": ["mamra"],
+    "नमकीन": ["namkeen"],
+    "मिठाई": ["sweet", "sweets"],
+    "काजू": ["kaju"],
+    "पेड़ा": ["peda"],
     "ढोकला": ["dhokla"]
 };
 
 
 /* =========================================================
-   12. SPELLING CORRECTION
+   12. AUTOMATIC GUJARATI TRANSLITERATION
 ========================================================= */
 
 const SPELLING_MAP = {
     "kakhra": "khakhra",
     "khakhara": "khakhra",
+    "khakra": "khakhra",
     "kachoree": "kachori",
     "ganthiya": "gathiya",
     "jira": "jeera",
     "bhakri": "bhakhri",
-    "khakra": "khakhra",
-    "bajra": "bajri"
+    "bajra": "bajri",
+    "adadiyo": "adadiya"
 };
+
+const GUJARATI_CONSONANTS = {
+    "ક":"k", "ખ":"kh", "ગ":"g", "ઘ":"gh", "ઙ":"ng",
+    "ચ":"ch", "છ":"chh", "જ":"j", "ઝ":"jh", "ઞ":"ny",
+    "ટ":"t", "ઠ":"th", "ડ":"d", "ઢ":"dh", "ણ":"n",
+    "ત":"t", "થ":"th", "દ":"d", "ધ":"dh", "ન":"n",
+    "પ":"p", "ફ":"ph", "બ":"b", "ભ":"bh", "મ":"m",
+    "ય":"y", "ર":"r", "લ":"l", "વ":"v", "શ":"sh",
+    "ષ":"sh", "સ":"s", "હ":"h", "ળ":"l"
+};
+
+const GUJARATI_VOWELS = {
+    "અ":"a", "આ":"aa", "ઇ":"i", "ઈ":"ee",
+    "ઉ":"u", "ઊ":"oo", "ઋ":"ri",
+    "એ":"e", "ઐ":"ai", "ઓ":"o", "ઔ":"au"
+};
+
+const GUJARATI_MATRAS = {
+    "ા":"aa", "િ":"i", "ી":"ee",
+    "ુ":"u", "ૂ":"oo", "ૃ":"ri",
+    "ે":"e", "ૈ":"ai", "ો":"o", "ૌ":"au"
+};
+
+function transliterateGujarati(input) {
+    let output = "";
+    const chars = Array.from(String(input || ""));
+
+    for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+
+        if (GUJARATI_CONSONANTS[ch]) {
+            output += GUJARATI_CONSONANTS[ch] + "a";
+            continue;
+        }
+
+        if (GUJARATI_VOWELS[ch]) {
+            output += GUJARATI_VOWELS[ch];
+            continue;
+        }
+
+        if (GUJARATI_MATRAS[ch]) {
+            if (output.endsWith("a")) {
+                output = output.slice(0, -1);
+            }
+
+            output += GUJARATI_MATRAS[ch];
+            continue;
+        }
+
+        if (ch === "્") {
+            if (output.endsWith("a")) {
+                output = output.slice(0, -1);
+            }
+            continue;
+        }
+
+        if (ch === "ં" || ch === "ઁ") {
+            output += "n";
+            continue;
+        }
+
+        if (ch === "ઃ") {
+            output += "h";
+            continue;
+        }
+
+        if (/[a-z0-9]/i.test(ch)) {
+            output += ch.toLowerCase();
+        }
+    }
+
+    return output;
+}
+
+function getTransliterationVariants(input) {
+    const base = transliterateGujarati(input);
+
+    if (!base) return [];
+
+    const variants = new Set([base]);
+
+    variants.add(base.replace(/aa/g, "a"));
+    variants.add(base.replace(/ee/g, "i"));
+    variants.add(base.replace(/oo/g, "u"));
+
+    variants.add(
+        base.replace(/aa/g, "a")
+            .replace(/ee/g, "i")
+            .replace(/oo/g, "u")
+    );
+
+    [...variants].forEach(word => {
+        variants.add(word.replace(/ph/g, "f"));
+        variants.add(word.replace(/v/g, "w"));
+        variants.add(word.replace(/sh/g, "s"));
+    });
+
+    return [...variants].filter(Boolean);
+}
 
 function getSearchAlternatives(word) {
     word = normalizeSearch(word);
@@ -564,15 +633,11 @@ function getSearchAlternatives(word) {
     const aliases = SEARCH_ALIASES[word] || [];
 
     aliases.forEach(alias => {
-        const normalized = normalizeSearch(alias);
+        alternatives.add(normalizeSearch(alias));
+    });
 
-        alternatives.add(normalized);
-
-        const spelling = SPELLING_MAP[normalized];
-
-        if (spelling) {
-            alternatives.add(spelling);
-        }
+    getTransliterationVariants(word).forEach(variant => {
+        alternatives.add(normalizeSearch(variant));
     });
 
     return [...alternatives].filter(Boolean);
@@ -618,39 +683,39 @@ function smartSearchMatch(row, search) {
     const searchableText =
         `${name} ${weight} ${category} ${subcategory}`;
 
+    const compactText = compactSearch(searchableText);
     const query = normalizeSearch(search);
 
     if (!query) return true;
 
-    // Direct phrase match
     if (searchableText.includes(query)) return true;
 
-    // Ignore spaces: ગોળ કેરી = ગોળકેરી
     const compactQuery = compactSearch(query);
-    const compactText = compactSearch(searchableText);
 
     if (compactText.includes(compactQuery)) return true;
 
-    // Full phrase aliases
-    const phraseAlternatives = getSearchAlternatives(query);
+    const alternatives = getSearchAlternatives(query);
 
-    if (phraseAlternatives.some(alternative => {
-        return (
+    for (const alternative of alternatives) {
+        if (
             searchableText.includes(alternative) ||
             compactText.includes(compactSearch(alternative))
-        );
-    })) {
-        return true;
+        ) {
+            return true;
+        }
     }
 
-    // Individual word matching
     const queryWords = query.split(/\s+/).filter(Boolean);
-    const productWords = searchableText.split(/\s+/).filter(Boolean);
+
+    const productWords = searchableText
+        .split(/\s+/)
+        .filter(Boolean);
 
     return queryWords.every(queryWord => {
-        const alternatives = getSearchAlternatives(queryWord);
+        const wordAlternatives =
+            getSearchAlternatives(queryWord);
 
-        const exactMatch = alternatives.some(alternative => {
+        const exactMatch = wordAlternatives.some(alternative => {
             return (
                 searchableText.includes(alternative) ||
                 compactText.includes(compactSearch(alternative))
@@ -659,12 +724,15 @@ function smartSearchMatch(row, search) {
 
         if (exactMatch) return true;
 
-        const corrected = SPELLING_MAP[queryWord] || queryWord;
+        const corrected =
+            SPELLING_MAP[queryWord] || queryWord;
 
         if (corrected.length >= 5) {
             return productWords.some(productWord => {
-                return productWord.length >= 5 &&
-                    editDistance(corrected, productWord) <= 1;
+                return (
+                    productWord.length >= 5 &&
+                    editDistance(corrected, productWord) <= 1
+                );
             });
         }
 
@@ -809,7 +877,6 @@ ${websiteUrl}
 
 /* =========================================================
    16. PRODUCT CARD
-   PRODUCT SPEAKER REMOVED
 ========================================================= */
 
 function createProductCard(row) {
@@ -1752,7 +1819,7 @@ function initVoiceAssistant() {
 ========================================================= */
 
 async function initializePage() {
-    console.log("Jyoti Gruh Udhyog V48 START");
+    console.log("Jyoti Gruh Udhyog V49 START");
 
     try {
         await loadData();
@@ -1769,10 +1836,10 @@ async function initializePage() {
         initSearch();
         initVoiceAssistant();
 
-        console.log("Jyoti V48 READY");
+        console.log("Jyoti V49 READY");
 
     } catch (error) {
-        console.error("Jyoti V48 ERROR:", error);
+        console.error("Jyoti V49 ERROR:", error);
     }
 }
 
@@ -1790,4 +1857,4 @@ if (document.readyState === "loading") {
     initializePage();
 }
 
-console.log("Jyoti Gruh Udhyog API V48 Loaded");
+console.log("Jyoti Gruh Udhyog API V49 Loaded");
