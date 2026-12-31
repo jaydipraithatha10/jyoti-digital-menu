@@ -1,24 +1,20 @@
 
 /* =========================================================
    JYOTI GRUH UDHYOG
-   API.JS V49
-   AUTOMATIC GUJARATI + ENGLISH SMART SEARCH
-   GUJARATI VOICE SEARCH
-   WELCOME SPEAKER + CART + GA4 + GOOGLE SHEETS
-   PRODUCT SPEAKER REMOVED
+   API.JS V50
+   DYNAMIC SMART SEARCH
+   GUJARATI + HINDI + ENGLISH
+   VOICE SEARCH + CART + GA4 + GOOGLE SHEETS
 ========================================================= */
 
-
-/* =========================================================
-   1. CART STORAGE
-========================================================= */
+/* 1. CART */
 
 let cart = [];
 
 try {
     cart = JSON.parse(localStorage.getItem("cart") || "[]");
     if (!Array.isArray(cart)) cart = [];
-} catch (error) {
+} catch (e) {
     cart = [];
 }
 
@@ -26,10 +22,7 @@ function saveCart() {
     localStorage.setItem("cart", JSON.stringify(cart));
 }
 
-
-/* =========================================================
-   2. GOOGLE SHEETS
-========================================================= */
+/* 2. GOOGLE SHEETS */
 
 const SHEET = "2PACX-1vStfoYZJzDES0lAav3gzVi4hHMrr-g-vu6oHbAecwVN7-j5ZfyZCE4wy5qE8oaH0fSw14Y97pHMmUrU";
 
@@ -42,21 +35,15 @@ const subCategoryURL =
 const productURL =
 `https://docs.google.com/spreadsheets/d/e/${SHEET}/pub?gid=0&single=true&output=csv`;
 
-
-/* =========================================================
-   3. DATA
-========================================================= */
+/* 3. DATA */
 
 let categoryRows = [];
 let subCategoryRows = [];
 let productRows = [];
-
 let productMap = new Map();
+let searchIndex = [];
 
-
-/* =========================================================
-   4. HELPERS
-========================================================= */
+/* 4. HELPERS */
 
 function clean(value) {
     return String(value ?? "")
@@ -69,9 +56,7 @@ function active(value) {
 }
 
 function param(name) {
-    return new URLSearchParams(
-        window.location.search
-    ).get(name) || "";
+    return new URLSearchParams(location.search).get(name) || "";
 }
 
 function normalizeSearch(value) {
@@ -95,17 +80,13 @@ function countSearchCharacters(value) {
             undefined,
             { granularity: "grapheme" }
         );
-
         return [...segmenter.segment(value)].length;
     }
 
     return Array.from(value).length;
 }
 
-
-/* =========================================================
-   5. GA4 TRACKING
-========================================================= */
+/* 5. GA4 */
 
 function jyotiTrack(eventName, params = {}) {
     if (typeof window.gtag === "function") {
@@ -127,7 +108,7 @@ function jyotiAnalyticsItem(row, quantity = 1) {
 }
 
 function jyotiTrackPageView() {
-    const page = window.location.pathname;
+    const page = location.pathname;
 
     if (page.includes("category.html")) {
         jyotiTrack("view_category", {
@@ -144,10 +125,7 @@ function jyotiTrackPageView() {
     }
 }
 
-
-/* =========================================================
-   6. CSV PARSER
-========================================================= */
+/* 6. CSV PARSER */
 
 function csvToArray(csv) {
     const rows = [];
@@ -156,61 +134,50 @@ function csvToArray(csv) {
     let insideQuote = false;
 
     for (let i = 0; i < csv.length; i++) {
-        const char = csv[i];
+        const ch = csv[i];
         const next = csv[i + 1];
 
-        if (char === '"' && insideQuote && next === '"') {
+        if (ch === '"' && insideQuote && next === '"') {
             value += '"';
             i++;
             continue;
         }
 
-        if (char === '"') {
+        if (ch === '"') {
             insideQuote = !insideQuote;
             continue;
         }
 
-        if (char === "," && !insideQuote) {
+        if (ch === "," && !insideQuote) {
             row.push(value.trim());
             value = "";
             continue;
         }
 
-        if (
-            (char === "\n" || char === "\r") &&
-            !insideQuote
-        ) {
-            if (char === "\r" && next === "\n") i++;
+        if ((ch === "\n" || ch === "\r") && !insideQuote) {
+            if (ch === "\r" && next === "\n") i++;
 
             row.push(value.trim());
 
-            if (row.some(x => x !== "")) {
-                rows.push(row);
-            }
+            if (row.some(x => x !== "")) rows.push(row);
 
             row = [];
             value = "";
             continue;
         }
 
-        value += char;
+        value += ch;
     }
 
     if (value !== "" || row.length) {
         row.push(value.trim());
-
-        if (row.some(x => x !== "")) {
-            rows.push(row);
-        }
+        if (row.some(x => x !== "")) rows.push(row);
     }
 
     return rows;
 }
 
-
-/* =========================================================
-   7. FETCH GOOGLE SHEETS
-========================================================= */
+/* 7. LOAD GOOGLE SHEETS */
 
 async function fetchCSV(url) {
     const response = await fetch(
@@ -219,22 +186,18 @@ async function fetchCSV(url) {
     );
 
     if (!response.ok) {
-        throw new Error(
-            "Google Sheet Error: " + response.status
-        );
+        throw new Error("Google Sheet Error: " + response.status);
     }
 
     const text = await response.text();
 
-    if (!text.trim()) {
-        throw new Error("Empty Google Sheet");
-    }
+    if (!text.trim()) throw new Error("Empty Google Sheet");
 
     return text;
 }
 
 async function loadData() {
-    console.log("Jyoti V49: Loading Google Sheets...");
+    console.log("Jyoti V50: Loading Google Sheets");
 
     const result = await Promise.allSettled([
         fetchCSV(categoryURL),
@@ -242,47 +205,33 @@ async function loadData() {
         fetchCSV(productURL)
     ]);
 
-    if (result[0].status === "fulfilled") {
-        categoryRows = csvToArray(result[0].value);
-    } else {
-        console.error("CATEGORY ERROR:", result[0].reason);
-        categoryRows = [];
-    }
+    categoryRows = result[0].status === "fulfilled"
+        ? csvToArray(result[0].value) : [];
 
-    if (result[1].status === "fulfilled") {
-        subCategoryRows = csvToArray(result[1].value);
-    } else {
-        console.error("SUB CATEGORY ERROR:", result[1].reason);
-        subCategoryRows = [];
-    }
+    subCategoryRows = result[1].status === "fulfilled"
+        ? csvToArray(result[1].value) : [];
 
-    if (result[2].status === "fulfilled") {
-        productRows = csvToArray(result[2].value);
+    productRows = result[2].status === "fulfilled"
+        ? csvToArray(result[2].value) : [];
 
-        productMap.clear();
+    productMap.clear();
 
-        productRows.slice(1).forEach(row => {
-            if (row && row[0]) {
-                productMap.set(clean(row[0]), row);
-            }
-        });
-    } else {
-        console.error("PRODUCT ERROR:", result[2].reason);
-        productRows = [];
-        productMap.clear();
-    }
+    productRows.slice(1).forEach(row => {
+        if (row && row[0]) {
+            productMap.set(clean(row[0]), row);
+        }
+    });
 
-    console.log("Jyoti V49: DATA READY");
+    buildSearchIndex();
+
+    console.log("Jyoti V50 DATA READY");
+    console.log("Searchable products:", searchIndex.length);
 }
 
-
-/* =========================================================
-   8. CATEGORY LIST
-========================================================= */
+/* 8. CATEGORIES */
 
 function loadCategories() {
     const list = document.getElementById("categoryList");
-
     if (!list) return;
 
     const html = [];
@@ -291,91 +240,57 @@ function loadCategories() {
         const id = clean(row[0]);
         const rawName = clean(row[1]);
 
-        const name =
-            rawName.toLowerCase() === "sweet"
-                ? "Sweets"
-                : rawName.replace(
-                    /\b\w/g,
-                    char => char.toUpperCase()
-                );
+        const name = rawName.toLowerCase() === "sweet"
+            ? "Sweets"
+            : rawName.replace(/\b\w/g, c => c.toUpperCase());
 
-        const status = clean(row[2]);
         const image = clean(row[3]) || "placeholder.webp";
 
-        if (!id || !name || !active(status)) return;
+        if (!id || !name || !active(row[2])) return;
 
         html.push(`
             <div class="category-card"
                  onclick="openCategory('${id}')">
-
-                <img
-                    src="${image}"
-                    alt="${name}"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.src='placeholder.webp'"
-                >
-
+                <img src="${image}" alt="${name}"
+                     loading="lazy"
+                     onerror="this.src='placeholder.webp'">
                 <h3>${name}</h3>
-
             </div>
         `);
     });
 
     list.innerHTML = html.length
         ? html.join("")
-        : `
-            <div style="grid-column:1/-1;text-align:center;padding:30px">
-                <h3>No Categories Found</h3>
-            </div>
-        `;
+        : "<h3>No Categories Found</h3>";
 }
 
-
-/* =========================================================
-   9. SUBCATEGORIES
-========================================================= */
+/* 9. SUBCATEGORIES */
 
 function getSubCategories(categoryId) {
-    categoryId = clean(categoryId);
-
-    return subCategoryRows.slice(1).filter(row => {
-        return (
-            row &&
-            clean(row[1]) === categoryId &&
-            active(row[3])
-        );
-    });
+    return subCategoryRows.slice(1).filter(row =>
+        row && clean(row[1]) === clean(categoryId) &&
+        active(row[3])
+    );
 }
 
 function openCategory(categoryId) {
-    categoryId = clean(categoryId);
-
     const subs = getSubCategories(categoryId);
 
-    if (subs.length > 0) {
-        window.location.href =
-            "category.html?id=" +
-            encodeURIComponent(categoryId);
-    } else {
-        window.location.href =
-            "products.html?category=" +
-            encodeURIComponent(categoryId);
-    }
+    window.location.href = subs.length
+        ? "category.html?id=" + encodeURIComponent(categoryId)
+        : "products.html?category=" + encodeURIComponent(categoryId);
 }
 
 function loadSubCategories() {
     const list = document.getElementById("subCategoryList");
-
     if (!list) return;
 
     const categoryId = clean(param("id"));
     const subs = getSubCategories(categoryId);
 
-    if (subs.length === 0) {
-        window.location.replace(
-            "products.html?category=" +
-            encodeURIComponent(categoryId)
+    if (!subs.length) {
+        location.replace(
+            "products.html?category=" + encodeURIComponent(categoryId)
         );
         return;
     }
@@ -388,32 +303,20 @@ function loadSubCategories() {
         return `
             <div class="category-card"
                  onclick="openSubCategory('${id}')">
-
-                <img
-                    src="${image}"
-                    alt="${name}"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.src='placeholder.webp'"
-                >
-
+                <img src="${image}" alt="${name}"
+                     loading="lazy"
+                     onerror="this.src='placeholder.webp'">
                 <h3>${name}</h3>
-
             </div>
         `;
     }).join("");
 }
 
-function openSubCategory(subCategoryId) {
-    window.location.href =
-        "products.html?sub=" +
-        encodeURIComponent(clean(subCategoryId));
+function openSubCategory(id) {
+    location.href = "products.html?sub=" + encodeURIComponent(clean(id));
 }
 
-
-/* =========================================================
-   10. PRODUCT FILTER
-========================================================= */
+/* 10. PRODUCT FILTER */
 
 function getFilteredProducts() {
     const productId = clean(param("product"));
@@ -421,40 +324,27 @@ function getFilteredProducts() {
     const categoryId = clean(param("category"));
 
     return productRows.slice(1).filter(row => {
-        if (!row || !row[0] || !active(row[6])) {
-            return false;
-        }
+        if (!row || !row[0] || !active(row[6])) return false;
 
-        if (productId) {
-            return clean(row[0]) === productId;
-        }
-
-        if (subId) {
-            return clean(row[2]) === subId;
-        }
-
-        if (categoryId) {
-            return clean(row[1]) === categoryId;
-        }
+        if (productId) return clean(row[0]) === productId;
+        if (subId) return clean(row[2]) === subId;
+        if (categoryId) return clean(row[1]) === categoryId;
 
         return true;
     });
 }
 
 function getAllActiveProducts() {
-    return productRows.slice(1).filter(row => {
-        return row && row[0] && active(row[6]);
-    });
+    return productRows.slice(1).filter(row =>
+        row && row[0] && active(row[6])
+    );
 }
 
-
-/* =========================================================
-   11. SEARCH ALIASES
-========================================================= */
+/* 11. SEARCH ALIASES */
 
 const SEARCH_ALIASES = {
-    "ખાખરા": ["khakhra", "kakhra", "khakhara"],
-    "ખાખરો": ["khakhra", "kakhra"],
+    "ખાખરા": ["khakhra"],
+    "ખાખરો": ["khakhra"],
     "ખાખરી": ["khakhri", "khakhra"],
     "કચોરી": ["kachori"],
     "મેથી": ["methi"],
@@ -465,11 +355,11 @@ const SEARCH_ALIASES = {
     "પાપડ": ["papad"],
     "ગાંઠિયા": ["gathiya", "ganthiya"],
     "ચકલી": ["chakli"],
-    "અડદિયા": ["adadiya", "adadiyo"],
+    "અડદિયા": ["adadiya"],
     "ભાખરી": ["bhakhri", "bhakri"],
     "અથાણા": ["achar", "pickle"],
     "અથાણું": ["achar", "pickle"],
-    "કેરી": ["kairi", "mango"],
+    "કેરી": ["mango", "kairi"],
     "ગોળકેરી": ["golkeri"],
     "સેવ": ["sev"],
     "મમરા": ["mamra"],
@@ -503,10 +393,7 @@ const SEARCH_ALIASES = {
     "ढोकला": ["dhokla"]
 };
 
-
-/* =========================================================
-   12. AUTOMATIC GUJARATI TRANSLITERATION
-========================================================= */
+/* 12. SPELLING AND PHONETIC SEARCH */
 
 const SPELLING_MAP = {
     "kakhra": "khakhra",
@@ -514,6 +401,7 @@ const SPELLING_MAP = {
     "khakra": "khakhra",
     "kachoree": "kachori",
     "ganthiya": "gathiya",
+    "ganthia": "gathiya",
     "jira": "jeera",
     "bhakri": "bhakhri",
     "bajra": "bajri",
@@ -521,71 +409,42 @@ const SPELLING_MAP = {
 };
 
 const GUJARATI_CONSONANTS = {
-    "ક":"k", "ખ":"kh", "ગ":"g", "ઘ":"gh", "ઙ":"ng",
-    "ચ":"ch", "છ":"chh", "જ":"j", "ઝ":"jh", "ઞ":"ny",
-    "ટ":"t", "ઠ":"th", "ડ":"d", "ઢ":"dh", "ણ":"n",
-    "ત":"t", "થ":"th", "દ":"d", "ધ":"dh", "ન":"n",
-    "પ":"p", "ફ":"ph", "બ":"b", "ભ":"bh", "મ":"m",
-    "ય":"y", "ર":"r", "લ":"l", "વ":"v", "શ":"sh",
-    "ષ":"sh", "સ":"s", "હ":"h", "ળ":"l"
+    "ક":"k","ખ":"kh","ગ":"g","ઘ":"gh","ચ":"ch",
+    "છ":"chh","જ":"j","ઝ":"jh","ટ":"t","ઠ":"th",
+    "ડ":"d","ઢ":"dh","ણ":"n","ત":"t","થ":"th",
+    "દ":"d","ધ":"dh","ન":"n","પ":"p","ફ":"ph",
+    "બ":"b","ભ":"bh","મ":"m","ય":"y","ર":"r",
+    "લ":"l","વ":"v","શ":"sh","ષ":"sh","સ":"s",
+    "હ":"h","ળ":"l"
 };
 
 const GUJARATI_VOWELS = {
-    "અ":"a", "આ":"aa", "ઇ":"i", "ઈ":"ee",
-    "ઉ":"u", "ઊ":"oo", "ઋ":"ri",
-    "એ":"e", "ઐ":"ai", "ઓ":"o", "ઔ":"au"
+    "અ":"a","આ":"aa","ઇ":"i","ઈ":"ee","ઉ":"u",
+    "ઊ":"oo","ઋ":"ri","એ":"e","ઐ":"ai","ઓ":"o","ઔ":"au"
 };
 
 const GUJARATI_MATRAS = {
-    "ા":"aa", "િ":"i", "ી":"ee",
-    "ુ":"u", "ૂ":"oo", "ૃ":"ri",
-    "ે":"e", "ૈ":"ai", "ો":"o", "ૌ":"au"
+    "ા":"aa","િ":"i","ી":"ee","ુ":"u","ૂ":"oo",
+    "ૃ":"ri","ે":"e","ૈ":"ai","ો":"o","ૌ":"au"
 };
 
 function transliterateGujarati(input) {
     let output = "";
     const chars = Array.from(String(input || ""));
 
-    for (let i = 0; i < chars.length; i++) {
-        const ch = chars[i];
-
+    for (const ch of chars) {
         if (GUJARATI_CONSONANTS[ch]) {
             output += GUJARATI_CONSONANTS[ch] + "a";
-            continue;
-        }
-
-        if (GUJARATI_VOWELS[ch]) {
+        } else if (GUJARATI_VOWELS[ch]) {
             output += GUJARATI_VOWELS[ch];
-            continue;
-        }
-
-        if (GUJARATI_MATRAS[ch]) {
-            if (output.endsWith("a")) {
-                output = output.slice(0, -1);
-            }
-
+        } else if (GUJARATI_MATRAS[ch]) {
+            if (output.endsWith("a")) output = output.slice(0, -1);
             output += GUJARATI_MATRAS[ch];
-            continue;
-        }
-
-        if (ch === "્") {
-            if (output.endsWith("a")) {
-                output = output.slice(0, -1);
-            }
-            continue;
-        }
-
-        if (ch === "ં" || ch === "ઁ") {
+        } else if (ch === "્") {
+            if (output.endsWith("a")) output = output.slice(0, -1);
+        } else if (ch === "ં" || ch === "ઁ") {
             output += "n";
-            continue;
-        }
-
-        if (ch === "ઃ") {
-            output += "h";
-            continue;
-        }
-
-        if (/[a-z0-9]/i.test(ch)) {
+        } else if (/[a-z0-9]/i.test(ch)) {
             output += ch.toLowerCase();
         }
     }
@@ -593,170 +452,192 @@ function transliterateGujarati(input) {
     return output;
 }
 
-function getTransliterationVariants(input) {
-    const base = transliterateGujarati(input);
-
-    if (!base) return [];
-
-    const variants = new Set([base]);
-
-    variants.add(base.replace(/aa/g, "a"));
-    variants.add(base.replace(/ee/g, "i"));
-    variants.add(base.replace(/oo/g, "u"));
-
-    variants.add(
-        base.replace(/aa/g, "a")
-            .replace(/ee/g, "i")
-            .replace(/oo/g, "u")
-    );
-
-    [...variants].forEach(word => {
-        variants.add(word.replace(/ph/g, "f"));
-        variants.add(word.replace(/v/g, "w"));
-        variants.add(word.replace(/sh/g, "s"));
-    });
-
-    return [...variants].filter(Boolean);
+function phoneticNormalize(value) {
+    return normalizeSearch(value)
+        .replace(/aa/g, "a")
+        .replace(/ee/g, "i")
+        .replace(/ii/g, "i")
+        .replace(/oo/g, "u")
+        .replace(/uu/g, "u")
+        .replace(/ph/g, "f")
+        .replace(/bh/g, "b")
+        .replace(/dh/g, "d")
+        .replace(/th/g, "t")
+        .replace(/gh/g, "g")
+        .replace(/kh/g, "k")
+        .replace(/chh/g, "ch")
+        .replace(/sh/g, "s")
+        .replace(/v/g, "w")
+        .replace(/z/g, "j")
+        .replace(/[^a-z0-9]/g, "");
 }
 
 function getSearchAlternatives(word) {
     word = normalizeSearch(word);
 
-    const alternatives = new Set([word]);
+    const result = new Set();
+    if (!word) return [];
 
-    const corrected = SPELLING_MAP[word];
+    result.add(word);
 
-    if (corrected) {
-        alternatives.add(corrected);
+    if (SPELLING_MAP[word]) result.add(SPELLING_MAP[word]);
+
+    (SEARCH_ALIASES[word] || []).forEach(x => result.add(x));
+
+    const translated = transliterateGujarati(word);
+
+    if (translated) {
+        result.add(translated);
+        result.add(translated.replace(/aa/g, "a"));
+        result.add(translated.replace(/ee/g, "i"));
+        result.add(translated.replace(/oo/g, "u"));
     }
 
-    const aliases = SEARCH_ALIASES[word] || [];
+    const phonetic = phoneticNormalize(word);
+    if (phonetic) result.add(phonetic);
 
-    aliases.forEach(alias => {
-        alternatives.add(normalizeSearch(alias));
-    });
-
-    getTransliterationVariants(word).forEach(variant => {
-        alternatives.add(normalizeSearch(variant));
-    });
-
-    return [...alternatives].filter(Boolean);
+    return [...result].filter(Boolean);
 }
 
 function editDistance(a, b) {
-    if (Math.abs(a.length - b.length) > 1) return 2;
+    if (Math.abs(a.length - b.length) > 3) return 4;
 
-    let previous = Array.from(
-        { length: b.length + 1 },
-        (_, i) => i
+    const matrix = Array.from(
+        { length: a.length + 1 },
+        () => Array(b.length + 1).fill(0)
     );
 
-    for (let i = 1; i <= a.length; i++) {
-        const current = [i];
+    for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+    for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
 
+    for (let i = 1; i <= a.length; i++) {
         for (let j = 1; j <= b.length; j++) {
-            current[j] = Math.min(
-                current[j - 1] + 1,
-                previous[j] + 1,
-                previous[j - 1] +
+            matrix[i][j] = Math.min(
+                matrix[i - 1][j] + 1,
+                matrix[i][j - 1] + 1,
+                matrix[i - 1][j - 1] +
                 (a[i - 1] === b[j - 1] ? 0 : 1)
             );
         }
-
-        previous = current;
     }
 
-    return previous[b.length];
+    return matrix[a.length][b.length];
 }
 
+/* 13. DYNAMIC SEARCH INDEX */
 
-/* =========================================================
-   13. SMART SEARCH MATCH
-========================================================= */
+function buildSearchIndex() {
+    searchIndex = [];
 
-function smartSearchMatch(row, search) {
-    const name = normalizeSearch(row[3]);
-    const weight = normalizeSearch(row[4]);
-    const category = normalizeSearch(row[1]);
-    const subcategory = normalizeSearch(row[2]);
+    getAllActiveProducts().forEach(row => {
+        const fields = [
+            row[3], row[4], row[1], row[2]
+        ].map(normalizeSearch).filter(Boolean);
 
-    const searchableText =
-        `${name} ${weight} ${category} ${subcategory}`;
+        const words = new Set();
 
-    const compactText = compactSearch(searchableText);
-    const query = normalizeSearch(search);
+        fields.forEach(field => {
+            field.split(/\s+/).forEach(word => {
+                if (word.length > 1) words.add(word);
+            });
+        });
 
-    if (!query) return true;
+        searchIndex.push({
+            row,
+            text: fields.join(" "),
+            compact: compactSearch(fields.join(" ")),
+            words: [...words],
+            phoneticWords: [...words].map(phoneticNormalize)
+        });
+    });
 
-    if (searchableText.includes(query)) return true;
+    console.log("V50 Search Index:", searchIndex.length);
+}
 
-    const compactQuery = compactSearch(query);
-
-    if (compactText.includes(compactQuery)) return true;
-
-    const alternatives = getSearchAlternatives(query);
+function matchSearchWord(queryWord, item) {
+    const alternatives = getSearchAlternatives(queryWord);
 
     for (const alternative of alternatives) {
         if (
-            searchableText.includes(alternative) ||
-            compactText.includes(compactSearch(alternative))
+            item.text.includes(normalizeSearch(alternative)) ||
+            item.compact.includes(compactSearch(alternative))
         ) {
             return true;
         }
     }
 
-    const queryWords = query.split(/\s+/).filter(Boolean);
-
-    const productWords = searchableText
-        .split(/\s+/)
+    const phonetics = alternatives
+        .map(phoneticNormalize)
         .filter(Boolean);
 
-    return queryWords.every(queryWord => {
-        const wordAlternatives =
-            getSearchAlternatives(queryWord);
+    for (const query of phonetics) {
+        for (const product of item.phoneticWords) {
+            if (!query || !product) continue;
 
-        const exactMatch = wordAlternatives.some(alternative => {
-            return (
-                searchableText.includes(alternative) ||
-                compactText.includes(compactSearch(alternative))
-            );
-        });
+            if (
+                query.length >= 3 &&
+                product.length >= 3 &&
+                (query.includes(product) || product.includes(query))
+            ) {
+                return true;
+            }
 
-        if (exactMatch) return true;
+            const limit =
+                query.length >= 5 ? 2 :
+                query.length >= 4 ? 1 : 0;
 
-        const corrected =
-            SPELLING_MAP[queryWord] || queryWord;
-
-        if (corrected.length >= 5) {
-            return productWords.some(productWord => {
-                return (
-                    productWord.length >= 5 &&
-                    editDistance(corrected, productWord) <= 1
-                );
-            });
+            if (
+                limit &&
+                editDistance(query, product) <= limit
+            ) {
+                return true;
+            }
         }
+    }
 
-        return false;
-    });
+    return false;
 }
 
+function smartSearchMatch(row, search) {
+    const query = normalizeSearch(search);
+    if (!query) return true;
 
-/* =========================================================
-   14. GET PRODUCT
-========================================================= */
+    let item = searchIndex.find(entry => entry.row === row);
+
+    if (!item) {
+        const fields = [
+            row[3], row[4], row[1], row[2]
+        ].map(normalizeSearch);
+
+        const words = fields.join(" ").split(/\s+/);
+
+        item = {
+            row,
+            text: fields.join(" "),
+            compact: compactSearch(fields.join(" ")),
+            words,
+            phoneticWords: words.map(phoneticNormalize)
+        };
+    }
+
+    if (item.text.includes(query)) return true;
+
+    if (item.compact.includes(compactSearch(query))) return true;
+
+    return query.split(/\s+/).filter(Boolean).every(word =>
+        matchSearchWord(word, item)
+    );
+}
+
+/* 14. GET PRODUCT */
 
 function getProduct(id) {
     return productMap.get(clean(id)) || null;
 }
 
-
-/* =========================================================
-   15. PRODUCT SHARE
-========================================================= */
+/* 15. SHARE PRODUCT */
 
 async function shareProduct(id) {
-    id = clean(id);
-
     const row = getProduct(id);
 
     if (!row) {
@@ -771,41 +652,31 @@ async function shareProduct(id) {
 
     const productUrl = new URL(
         "products.html?product=" + encodeURIComponent(id),
-        window.location.href
+        location.href
     ).href;
 
-    const websiteUrl = new URL(
-        "index.html",
-        window.location.href
-    ).href;
+    const websiteUrl = new URL("index.html", location.href).href;
 
     const message =
 `✨ *JYOTI GRUH UDHYOG* ✨
-━━━━━━━━━━━━━━━━━━
 
 🛍️ *${product}*
+⚖️ Weight: *${weight}*
+💰 Price: *₹${price}*
 
-⚖️ Weight : *${weight}*
-💰 Price  : *₹${price}*
-
-━━━━━━━━━━━━━━━━━━
-🪔 *Jyoti Gruh Udhyog*
+🪔 Jyoti Gruh Udhyog
 📍 Rajkot, Gujarat
+📞 9712149344
 
 ❤️ Taste of Home in Every Bite
 
-━━━━━━━━━━━━━━━━━━
-📲 *Order / Enquiry*
-📞 9712149344
-
-🌐 *View This Product:*
+🌐 Product:
 ${productUrl}
 
-🏠 *Explore Our Full Collection:*
+🏠 Website:
 ${websiteUrl}
 
-🙏 Thank You for Supporting Us!
-━━━━━━━━━━━━━━━━━━`;
+🙏 Thank You!`;
 
     jyotiTrack("share", {
         method: "product_share",
@@ -816,19 +687,15 @@ ${websiteUrl}
 
     if (navigator.share) {
         try {
-            const imageUrl = new URL(
-                image,
-                window.location.href
-            ).href;
-
+            const imageUrl = new URL(image, location.href).href;
             const response = await fetch(imageUrl);
 
             if (response.ok) {
                 const blob = await response.blob();
 
-                const extension =
-                    blob.type.includes("png") ? "png" :
-                    blob.type.includes("webp") ? "webp" : "jpg";
+                const extension = blob.type.includes("png")
+                    ? "png"
+                    : blob.type.includes("webp") ? "webp" : "jpg";
 
                 const file = new File(
                     [blob],
@@ -836,35 +703,29 @@ ${websiteUrl}
                     { type: blob.type || "image/jpeg" }
                 );
 
-                if (
-                    navigator.canShare &&
-                    navigator.canShare({ files: [file] })
-                ) {
+                if (navigator.canShare &&
+                    navigator.canShare({ files: [file] })) {
                     await navigator.share({
-                        title: product + " | Jyoti Gruh Udhyog",
+                        title: product,
                         text: message,
                         files: [file]
                     });
-
                     return;
                 }
             }
         } catch (error) {
             if (error.name === "AbortError") return;
-            console.log("Image share error:", error);
         }
 
         try {
             await navigator.share({
-                title: product + " | Jyoti Gruh Udhyog",
+                title: product,
                 text: message,
                 url: productUrl
             });
-
             return;
         } catch (error) {
             if (error.name === "AbortError") return;
-            console.log("Text share error:", error);
         }
     }
 
@@ -874,10 +735,7 @@ ${websiteUrl}
     );
 }
 
-
-/* =========================================================
-   16. PRODUCT CARD
-========================================================= */
+/* 16. PRODUCT CARD */
 
 function createProductCard(row) {
     const id = clean(row[0]);
@@ -889,107 +747,66 @@ function createProductCard(row) {
     const item = cart.find(x => clean(x.id) === id);
     const qty = item ? Number(item.qty) : 0;
 
-    let action = "";
-
-    if (qty > 0) {
-        action = `
+    const action = qty > 0
+        ? `
             <div class="premium-quantity">
-
                 <button class="premium-qty-btn"
-                    onclick="changeQty('${id}',-1)">
-                    −
-                </button>
-
-                <span class="premium-qty-number">
-                    ${qty}
-                </span>
-
+                    onclick="changeQty('${id}',-1)">−</button>
+                <span class="premium-qty-number">${qty}</span>
                 <button class="premium-qty-btn"
-                    onclick="changeQty('${id}',1)">
-                    +
-                </button>
-
+                    onclick="changeQty('${id}',1)">+</button>
             </div>
-        `;
-    } else {
-        action = `
+        `
+        : `
             <button class="premium-add-btn"
                 onclick="addToCart('${id}')">
-
-                <span class="add-symbol">+</span>
-                Add
-
+                <span class="add-symbol">+</span> Add
             </button>
         `;
-    }
 
     return `
         <article class="product-card premium-product-card">
-
             <div class="product-image-wrap">
-
-                <img
-                    class="group-product-image"
+                <img class="group-product-image"
                     src="${image}"
                     alt="${product}"
                     loading="lazy"
                     decoding="async"
                     onclick="openImage('${image}')"
-                    onerror="this.src='placeholder.webp'"
-                >
-
+                    onerror="this.src='placeholder.webp'">
             </div>
 
             <div class="product-info">
-
                 <div class="product-category-label">
                     JYOTI GRUH UDHYOG
                 </div>
 
-                <h3 class="grouped-product-name">
-                    ${product}
-                </h3>
+                <h3 class="grouped-product-name">${product}</h3>
 
                 <div class="product-meta">
-
-                    <span class="product-weight">
-                        ${weight}
-                    </span>
-
+                    <span class="product-weight">${weight}</span>
                     <span class="product-dot">•</span>
-
-                    <span class="product-price">
-                        ₹${price}
-                    </span>
-
+                    <span class="product-price">₹${price}</span>
                 </div>
 
                 <div class="product-action" id="cart-${id}">
                     ${action}
                 </div>
 
-                <button
-                    class="share-product-btn"
+                <button class="share-product-btn"
                     type="button"
-                    onclick="shareProduct('${id}')"
-                >
+                    onclick="shareProduct('${id}')">
                     ↗ Share Product
                 </button>
-
             </div>
-
         </article>
     `;
 }
 
-
-/* =========================================================
-   17. LOAD PRODUCTS
-========================================================= */
+/* 17. LOAD PRODUCTS */
 
 function loadProducts(searchText) {
     const list = document.getElementById("productList");
-
     if (!list) return;
 
     const sharedProductId = clean(param("product"));
@@ -999,9 +816,7 @@ function loadProducts(searchText) {
         : param("search");
 
     const search = normalizeSearch(rawSearch);
-    const searchLength = countSearchCharacters(rawSearch);
-
-    const isSearching = searchLength >= 3;
+    const isSearching = countSearchCharacters(rawSearch) >= 3;
 
     let products = isSearching
         ? getAllActiveProducts()
@@ -1019,22 +834,13 @@ function loadProducts(searchText) {
         );
     }
 
-    const html = products.map(createProductCard);
-
-    list.innerHTML = html.length
-        ? html.join("")
+    list.innerHTML = products.length
+        ? products.map(createProductCard).join("")
         : `
             <div class="empty-search">
-
                 <div class="empty-search-icon">🔍</div>
-
                 <h3>No Products Found</h3>
-
-                <p>
-                    No products available.
-                    Try another product name.
-                </p>
-
+                <p>Try another product name.</p>
             </div>
         `;
 
@@ -1043,9 +849,7 @@ function loadProducts(searchText) {
     if (heading) {
         const title = sharedProductId
             ? "Shared Product"
-            : isSearching
-                ? "Search Results"
-                : "All Products";
+            : isSearching ? "Search Results" : "All Products";
 
         heading.innerHTML = `
             🛍️ ${title}
@@ -1053,7 +857,7 @@ function loadProducts(searchText) {
         `;
     }
 
-    if (products.length > 0) {
+    if (products.length) {
         const items = products
             .map(row => jyotiAnalyticsItem(row))
             .filter(Boolean);
@@ -1062,46 +866,34 @@ function loadProducts(searchText) {
             jyotiTrack("view_item", {
                 currency: "INR",
                 value: items[0].price,
-                items: items
+                items
             });
         } else {
             jyotiTrack("view_item_list", {
                 item_list_name: isSearching
                     ? "Search Results"
                     : "Jyoti Product Collection",
-
-                ...(isSearching
-                    ? { search_term: rawSearch }
-                    : {}),
-
-                items: items
+                ...(isSearching ? { search_term: rawSearch } : {}),
+                items
             });
         }
     }
 }
 
-
-/* =========================================================
-   18. SEARCH INPUT
-========================================================= */
+/* 18. SEARCH INPUT */
 
 function initSearch() {
     const searchBox = document.getElementById("searchBox");
-
     if (!searchBox) return;
 
     let timer;
     let isComposing = false;
 
     const existingSearch = param("search");
-
-    if (existingSearch) {
-        searchBox.value = existingSearch;
-    }
+    if (existingSearch) searchBox.value = existingSearch;
 
     function processSearch() {
         const value = searchBox.value.trim();
-
         const charCount = countSearchCharacters(value);
 
         if (charCount < 3) {
@@ -1114,32 +906,30 @@ function initSearch() {
         if (document.getElementById("productList")) {
             loadProducts(value);
         } else {
-            window.location.href =
+            location.href =
                 "products.html?search=" +
-                encodeURIComponent(value) +
-                "&global=1";
+                encodeURIComponent(value) + "&global=1";
         }
     }
 
-    searchBox.addEventListener("compositionstart", function() {
+    searchBox.addEventListener("compositionstart", () => {
         isComposing = true;
         clearTimeout(timer);
     });
 
-    searchBox.addEventListener("compositionend", function() {
+    searchBox.addEventListener("compositionend", () => {
         isComposing = false;
         clearTimeout(timer);
         timer = setTimeout(processSearch, 300);
     });
 
-    searchBox.addEventListener("input", function(event) {
+    searchBox.addEventListener("input", event => {
         if (isComposing || event.isComposing) return;
-
         clearTimeout(timer);
         timer = setTimeout(processSearch, 300);
     });
 
-    searchBox.addEventListener("keydown", function(event) {
+    searchBox.addEventListener("keydown", event => {
         if (event.key === "Enter") {
             event.preventDefault();
             clearTimeout(timer);
@@ -1148,10 +938,7 @@ function initSearch() {
     });
 }
 
-
-/* =========================================================
-   19. CART BUTTON
-========================================================= */
+/* 19. CART BUTTON */
 
 function updateCartButton() {
     const button = document.getElementById("viewCartBtn");
@@ -1160,26 +947,19 @@ function updateCartButton() {
     if (!button || !count) return;
 
     const total = cart.reduce(
-        (sum, item) => sum + Number(item.qty || 0),
-        0
+        (sum, item) => sum + Number(item.qty || 0), 0
     );
 
     button.style.display = total > 0 ? "flex" : "none";
     count.textContent = total;
 }
 
-
-/* =========================================================
-   20. ADD TO CART
-========================================================= */
+/* 20. ADD TO CART */
 
 function addToCart(id) {
     id = clean(id);
 
-    const analyticsItem = jyotiAnalyticsItem(
-        getProduct(id),
-        1
-    );
+    const analyticsItem = jyotiAnalyticsItem(getProduct(id), 1);
 
     if (analyticsItem) {
         jyotiTrack("add_to_cart", {
@@ -1194,10 +974,7 @@ function addToCart(id) {
     if (item) {
         item.qty = Number(item.qty || 0) + 1;
     } else {
-        cart.push({
-            id: id,
-            qty: 1
-        });
+        cart.push({ id, qty: 1 });
     }
 
     saveCart();
@@ -1205,16 +982,12 @@ function addToCart(id) {
     updateProductAction(id);
 }
 
-
-/* =========================================================
-   21. UPDATE PRODUCT ACTION
-========================================================= */
+/* 21. UPDATE PRODUCT ACTION */
 
 function updateProductAction(id) {
     id = clean(id);
 
     const box = document.getElementById("cart-" + id);
-
     if (!box) return;
 
     const item = cart.find(p => clean(p.id) === id);
@@ -1224,10 +997,7 @@ function updateProductAction(id) {
         box.innerHTML = `
             <button class="premium-add-btn"
                 onclick="addToCart('${id}')">
-
-                <span class="add-symbol">+</span>
-                Add
-
+                <span class="add-symbol">+</span> Add
             </button>
         `;
         return;
@@ -1235,43 +1005,25 @@ function updateProductAction(id) {
 
     box.innerHTML = `
         <div class="premium-quantity">
-
             <button class="premium-qty-btn"
-                onclick="changeQty('${id}',-1)">
-                −
-            </button>
-
-            <span class="premium-qty-number">
-                ${qty}
-            </span>
-
+                onclick="changeQty('${id}',-1)">−</button>
+            <span class="premium-qty-number">${qty}</span>
             <button class="premium-qty-btn"
-                onclick="changeQty('${id}',1)">
-                +
-            </button>
-
+                onclick="changeQty('${id}',1)">+</button>
         </div>
     `;
 }
 
-
-/* =========================================================
-   22. CHANGE QUANTITY
-========================================================= */
+/* 22. CHANGE QUANTITY */
 
 function changeQty(id, change) {
     id = clean(id);
 
     const item = cart.find(p => clean(p.id) === id);
 
-    if (!item) {
-        if (Number(change) > 0) {
-            cart.push({
-                id: id,
-                qty: 1
-            });
-        }
-    } else {
+    if (!item && Number(change) > 0) {
+        cart.push({ id, qty: 1 });
+    } else if (item) {
         item.qty = Number(item.qty) + Number(change);
 
         if (item.qty <= 0) {
@@ -1285,28 +1037,21 @@ function changeQty(id, change) {
     loadCart();
 }
 
-
-/* =========================================================
-   23. CART PAGE
-========================================================= */
+/* 23. CART PAGE */
 
 function loadCart() {
     const list = document.getElementById("cartList");
-
     if (!list) return;
 
-    if (cart.length === 0) {
+    if (!cart.length) {
         list.innerHTML = `
             <div class="empty-cart">
-
                 <div class="empty-cart-icon">🛒</div>
-
                 <h2>Your Cart is Empty</h2>
-
             </div>
         `;
 
-        if (window.location.pathname.includes("cart.html")) {
+        if (location.pathname.includes("cart.html")) {
             jyotiTrack("view_cart", {
                 currency: "INR",
                 value: 0,
@@ -1323,7 +1068,6 @@ function loadCart() {
 
     cart.forEach(item => {
         const row = getProduct(item.id);
-
         if (!row) return;
 
         const product = clean(row[3]);
@@ -1331,24 +1075,17 @@ function loadCart() {
         const price = Number(row[5]) || 0;
         const image = clean(row[7]) || "placeholder.webp";
         const qty = Number(item.qty) || 0;
-
         const itemTotal = price * qty;
 
         total += itemTotal;
 
         html.push(`
             <div class="cart-item">
-
-                <img
-                    src="${image}"
-                    alt="${product}"
-                    onerror="this.src='placeholder.webp'"
-                >
+                <img src="${image}" alt="${product}"
+                    onerror="this.src='placeholder.webp'">
 
                 <div class="cart-info">
-
                     <h3>${product}</h3>
-
                     <p>${weight}</p>
 
                     <div class="cart-price">
@@ -1356,58 +1093,35 @@ function loadCart() {
                     </div>
 
                     <div class="qty-box">
-
                         <button class="qty-btn"
-                            onclick="changeQty('${item.id}',-1)">
-                            −
-                        </button>
-
-                        <span class="qty-number">
-                            ${qty}
-                        </span>
-
+                            onclick="changeQty('${item.id}',-1)">−</button>
+                        <span class="qty-number">${qty}</span>
                         <button class="qty-btn"
-                            onclick="changeQty('${item.id}',1)">
-                            +
-                        </button>
-
+                            onclick="changeQty('${item.id}',1)">+</button>
                     </div>
-
                 </div>
-
             </div>
         `);
     });
 
     html.push(`
         <div class="cart-total">
-
             <h2>Grand Total</h2>
-
-            <div class="total-price">
-                ₹${total}
-            </div>
-
+            <div class="total-price">₹${total}</div>
             <button class="whatsapp-btn"
                 onclick="orderWhatsApp()">
-
                 📲 Order on WhatsApp
-
             </button>
-
         </div>
     `);
 
     list.innerHTML = html.join("");
 
-    if (window.location.pathname.includes("cart.html")) {
+    if (location.pathname.includes("cart.html")) {
         const analyticsItems = cart
-            .map(item =>
-                jyotiAnalyticsItem(
-                    getProduct(item.id),
-                    item.qty
-                )
-            )
+            .map(item => jyotiAnalyticsItem(
+                getProduct(item.id), item.qty
+            ))
             .filter(Boolean);
 
         jyotiTrack("view_cart", {
@@ -1420,27 +1134,19 @@ function loadCart() {
     updateCartButton();
 }
 
-
-/* =========================================================
-   24. WHATSAPP ORDER
-========================================================= */
+/* 24. WHATSAPP ORDER */
 
 async function orderWhatsApp() {
-    if (cart.length === 0) return;
+    if (!cart.length) return;
 
     const checkoutItems = cart
-        .map(item =>
-            jyotiAnalyticsItem(
-                getProduct(item.id),
-                item.qty
-            )
-        )
+        .map(item => jyotiAnalyticsItem(
+            getProduct(item.id), item.qty
+        ))
         .filter(Boolean);
 
     const checkoutValue = checkoutItems.reduce(
-        (sum, item) =>
-            sum + item.price * item.quantity,
-        0
+        (sum, item) => sum + item.price * item.quantity, 0
     );
 
     jyotiTrack("begin_checkout", {
@@ -1456,24 +1162,16 @@ async function orderWhatsApp() {
     });
 
     let total = 0;
-
-    let message =
-`🛒 *Jyoti Gruh Udhyog*
-
-નવો ઓર્ડર
-
-`;
+    let message = "🛒 *Jyoti Gruh Udhyog*\n\nનવો ઓર્ડર\n\n";
 
     cart.forEach(item => {
         const row = getProduct(item.id);
-
         if (!row) return;
 
         const product = clean(row[3]);
         const weight = clean(row[4]);
         const price = Number(row[5]) || 0;
         const qty = Number(item.qty) || 0;
-
         const itemTotal = price * qty;
 
         total += itemTotal;
@@ -1486,10 +1184,7 @@ async function orderWhatsApp() {
 `;
     });
 
-    message +=
-`💵 *Total: ₹${total}*
-
-🙏 આભાર`;
+    message += `💵 *Total: ₹${total}*\n\n🙏 આભાર`;
 
     window.open(
         "https://wa.me/919712149344?text=" +
@@ -1498,17 +1193,13 @@ async function orderWhatsApp() {
     );
 
     cart = [];
-
     saveCart();
     updateCartButton();
     loadCart();
     loadProducts();
 }
 
-
-/* =========================================================
-   25. IMAGE MODAL
-========================================================= */
+/* 25. IMAGE MODAL */
 
 function openImage(src) {
     const modal = document.getElementById("imageModal");
@@ -1522,16 +1213,10 @@ function openImage(src) {
 
 function closeImage() {
     const modal = document.getElementById("imageModal");
-
-    if (modal) {
-        modal.classList.remove("show");
-    }
+    if (modal) modal.classList.remove("show");
 }
 
-
-/* =========================================================
-   26. WELCOME SPEAKER
-========================================================= */
+/* 26. WELCOME SPEAKER */
 
 function jyotiSpeak(text) {
     if (!("speechSynthesis" in window)) {
@@ -1542,7 +1227,6 @@ function jyotiSpeak(text) {
     window.speechSynthesis.cancel();
 
     const speech = new SpeechSynthesisUtterance(text);
-
     speech.lang = "gu-IN";
     speech.rate = 0.88;
     speech.pitch = 1;
@@ -1560,10 +1244,7 @@ function jyotiWelcomeVoice() {
     );
 }
 
-
-/* =========================================================
-   27. GUJARATI VOICE SEARCH
-========================================================= */
+/* 27. VOICE SEARCH */
 
 let jyotiRecognition = null;
 let jyotiListening = false;
@@ -1572,33 +1253,15 @@ function cleanVoiceQuery(text) {
     let query = normalizeSearch(text);
 
     const removeWords = [
-        "બતાવો",
-        "દેખાડો",
-        "શોધો",
-        "જોઈએ",
-        "મળશે",
-        "બતાવશો",
-        "કૃપા કરીને",
-        "મને",
-        "મારે",
-        "છે",
-        "ના",
-        "નું",
-        "ની",
-        "નો",
-        "વાળા",
-        "વાળી",
-        "પ્રોડક્ટ",
-        "સામાન",
-        "કયો",
-        "કઈ",
-        "ક્યાં"
+        "બતાવો","દેખાડો","શોધો","જોઈએ","મળશે",
+        "બતાવશો","કૃપા કરીને","મને","મારે","છે",
+        "ના","નું","ની","નો","વાળા","વાળી",
+        "પ્રોડક્ટ","સામાન","કયો","કઈ","ક્યાં"
     ];
 
     removeWords.forEach(word => {
         const escaped = normalizeSearch(word).replace(
-            /[.*+?^${}()|[\]\\]/g,
-            "\\$&"
+            /[.*+?^${}()|[\]\\]/g, "\\$&"
         );
 
         query = query.replace(
@@ -1617,9 +1280,9 @@ function findVoiceSearchResult(text) {
         return { query, products: [] };
     }
 
-    const products = getAllActiveProducts().filter(row => {
-        return smartSearchMatch(row, query);
-    });
+    const products = getAllActiveProducts().filter(row =>
+        smartSearchMatch(row, query)
+    );
 
     return { query, products };
 }
@@ -1632,30 +1295,22 @@ function jyotiVoiceSearch(text) {
     const searchBox = document.getElementById("searchBox");
 
     if (!query || countSearchCharacters(query) < 3) {
-        if (status) {
-            status.textContent = "ફરીથી પ્રોડક્ટનું નામ બોલો";
-        }
-
+        if (status) status.textContent = "ફરીથી પ્રોડક્ટનું નામ બોલો";
         jyotiSpeak("કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો.");
         return;
     }
 
-    if (result.products.length === 0) {
-        if (status) {
-            status.textContent = "પ્રોડક્ટ મળી નથી";
-        }
+    if (!result.products.length) {
+        if (status) status.textContent = "પ્રોડક્ટ મળી નથી";
 
         jyotiSpeak(
             "માફ કરશો, આ પ્રોડક્ટ મળી નથી. " +
             "કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો."
         );
-
         return;
     }
 
-    if (searchBox) {
-        searchBox.value = query;
-    }
+    if (searchBox) searchBox.value = query;
 
     jyotiTrack("voice_search", {
         search_term: query,
@@ -1665,15 +1320,13 @@ function jyotiVoiceSearch(text) {
     if (document.getElementById("productList")) {
         loadProducts(query);
     } else {
-        window.location.href =
+        location.href =
             "products.html?search=" +
-            encodeURIComponent(query) +
-            "&global=1";
+            encodeURIComponent(query) + "&global=1";
     }
 
     if (status) {
-        status.textContent =
-            result.products.length + " પ્રોડક્ટ મળી";
+        status.textContent = result.products.length + " પ્રોડક્ટ મળી";
     }
 
     jyotiSpeak(
@@ -1683,10 +1336,7 @@ function jyotiVoiceSearch(text) {
     );
 }
 
-
-/* =========================================================
-   28. INITIALIZE VOICE ASSISTANT
-========================================================= */
+/* 28. INITIALIZE VOICE ASSISTANT */
 
 function initVoiceAssistant() {
     const mic = document.getElementById("jyotiMicBtn");
@@ -1694,9 +1344,7 @@ function initVoiceAssistant() {
     const status = document.getElementById("jyotiVoiceStatus");
 
     if (speaker) {
-        speaker.addEventListener("click", function() {
-            jyotiWelcomeVoice();
-        });
+        speaker.addEventListener("click", jyotiWelcomeVoice);
     }
 
     if (!mic) return;
@@ -1707,16 +1355,13 @@ function initVoiceAssistant() {
 
     if (!SpeechRecognition) {
         mic.disabled = true;
-
         if (status) {
             status.textContent = "આ બ્રાઉઝરમાં Voice Search નથી";
         }
-
         return;
     }
 
     jyotiRecognition = new SpeechRecognition();
-
     jyotiRecognition.lang = "gu-IN";
     jyotiRecognition.continuous = false;
     jyotiRecognition.interimResults = false;
@@ -1731,28 +1376,19 @@ function initVoiceAssistant() {
         try {
             window.speechSynthesis.cancel();
 
-            if (status) {
-                status.textContent = "માઇક ચાલુ થઈ રહ્યો છે...";
-            }
+            if (status) status.textContent = "માઇક ચાલુ થઈ રહ્યો છે...";
 
             jyotiRecognition.start();
-
         } catch (error) {
             console.log("Voice Start Error:", error);
-
-            if (status) {
-                status.textContent = "ફરી પ્રયાસ કરો";
-            }
+            if (status) status.textContent = "ફરી પ્રયાસ કરો";
         }
     });
 
     jyotiRecognition.onstart = function() {
         jyotiListening = true;
         mic.classList.add("listening");
-
-        if (status) {
-            status.textContent = "હું સાંભળી રહ્યો છું...";
-        }
+        if (status) status.textContent = "હું સાંભળી રહ્યો છું...";
     };
 
     jyotiRecognition.onresult = function(event) {
@@ -1777,14 +1413,8 @@ function initVoiceAssistant() {
         }
 
         if (!bestTranscript) {
-            if (status) {
-                status.textContent = "ફરીથી બોલો";
-            }
-
-            jyotiSpeak(
-                "કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો."
-            );
-
+            if (status) status.textContent = "ફરીથી બોલો";
+            jyotiSpeak("કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો.");
             return;
         }
 
@@ -1793,7 +1423,6 @@ function initVoiceAssistant() {
 
     jyotiRecognition.onerror = function(event) {
         console.log("Voice Error:", event.error);
-
         if (!status) return;
 
         if (event.error === "not-allowed") {
@@ -1813,13 +1442,10 @@ function initVoiceAssistant() {
     };
 }
 
-
-/* =========================================================
-   29. INITIALIZE WEBSITE
-========================================================= */
+/* 29. INITIALIZE WEBSITE */
 
 async function initializePage() {
-    console.log("Jyoti Gruh Udhyog V49 START");
+    console.log("Jyoti Gruh Udhyog V50 START");
 
     try {
         await loadData();
@@ -1836,17 +1462,14 @@ async function initializePage() {
         initSearch();
         initVoiceAssistant();
 
-        console.log("Jyoti V49 READY");
+        console.log("Jyoti V50 READY");
 
     } catch (error) {
-        console.error("Jyoti V49 ERROR:", error);
+        console.error("Jyoti V50 ERROR:", error);
     }
 }
 
-
-/* =========================================================
-   30. DOM READY
-========================================================= */
+/* 30. DOM READY */
 
 if (document.readyState === "loading") {
     document.addEventListener(
@@ -1857,4 +1480,4 @@ if (document.readyState === "loading") {
     initializePage();
 }
 
-console.log("Jyoti Gruh Udhyog API V49 Loaded");
+console.log("Jyoti Gruh Udhyog API V50 Loaded");
