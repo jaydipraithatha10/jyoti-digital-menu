@@ -1,8 +1,9 @@
 
 /* =========================================================
    JYOTI GRUH UDHYOG
-   API.JS V42
-   CLEAN VERSION + SMART SEARCH + GA4 TRACKING
+   API.JS V43
+   SMART SEARCH + GUJARATI VOICE ASSISTANT
+   CART + GA4 + GOOGLE SHEETS
 ========================================================= */
 
 
@@ -203,7 +204,7 @@ async function fetchCSV(url) {
 }
 
 async function loadData() {
-    console.log("Jyoti V42: Loading Google Sheets...");
+    console.log("Jyoti V43: Loading Google Sheets...");
 
     const result = await Promise.allSettled([
         fetchCSV(categoryURL),
@@ -241,7 +242,7 @@ async function loadData() {
         productMap.clear();
     }
 
-    console.log("Jyoti V42: DATA READY");
+    console.log("Jyoti V43: DATA READY");
 }
 
 
@@ -712,7 +713,6 @@ ${websiteUrl}
             }
         } catch (error) {
             if (error.name === "AbortError") return;
-
             console.log("Image share error:", error);
         }
 
@@ -726,7 +726,6 @@ ${websiteUrl}
             return;
         } catch (error) {
             if (error.name === "AbortError") return;
-
             console.log("Text share error:", error);
         }
     }
@@ -827,6 +826,15 @@ function createProductCard(row) {
 
                 </div>
 
+                <button
+                    type="button"
+                    class="jyoti-product-speaker"
+                    onclick="speakProduct('${id}')">
+
+                    🔊 સાંભળો
+
+                </button>
+
                 <div class="product-action" id="cart-${id}">
                     ${action}
                 </div>
@@ -847,7 +855,7 @@ function createProductCard(row) {
 
 
 /* =========================================================
-   15. LOAD PRODUCTS + PRODUCT-WISE TRACKING
+   15. LOAD PRODUCTS + TRACKING
 ========================================================= */
 
 function loadProducts(searchText = "") {
@@ -913,8 +921,6 @@ function loadProducts(searchText = "") {
         `;
     }
 
-    /* GA4 PRODUCT TRACKING */
-
     if (products.length > 0) {
         const items = products
             .map(row => jyotiAnalyticsItem(row))
@@ -969,7 +975,6 @@ function initSearch() {
             if (document.getElementById("productList")) {
                 loadProducts("");
             }
-
             return;
         }
 
@@ -991,7 +996,6 @@ function initSearch() {
     searchBox.addEventListener("compositionend", function () {
         isComposing = false;
         clearTimeout(timer);
-
         timer = setTimeout(processSearch, 300);
     });
 
@@ -999,7 +1003,6 @@ function initSearch() {
         if (isComposing || event.isComposing) return;
 
         clearTimeout(timer);
-
         timer = setTimeout(processSearch, 300);
     });
 }
@@ -1086,7 +1089,6 @@ function updateProductAction(id) {
 
             </button>
         `;
-
         return;
     }
 
@@ -1266,8 +1268,6 @@ function loadCart() {
 
     list.innerHTML = html.join("");
 
-    /* GA4 VIEW CART */
-
     if (window.location.pathname.includes("cart.html")) {
         const analyticsItems = cart
             .map(item =>
@@ -1398,13 +1398,243 @@ function closeImage() {
 
 
 /* =========================================================
-   25. INITIALIZE WEBSITE
+   25. JYOTI VOICE SPEAKER
+========================================================= */
+
+function jyotiSpeak(text) {
+
+    if (!("speechSynthesis" in window)) {
+        alert("આ બ્રાઉઝરમાં Voice Speaker ઉપલબ્ધ નથી.");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+
+    speech.lang = "gu-IN";
+    speech.rate = 0.88;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+
+
+/* =========================================================
+   26. WELCOME SPEAKER
+========================================================= */
+
+function jyotiWelcomeVoice() {
+
+    jyotiSpeak(
+        "જયોતિ ગૃહ ઉદ્યોગમાં આપનું સ્વાગત છે. " +
+        "અહીં તમને ઘરે બનાવેલા ખાખરા, નમકીન, ફરસાણ " +
+        "અને સ્વાદિષ્ટ મીઠાઈઓ મળશે. " +
+        "અમારી પ્રોડક્ટ જોવા માટે તમારો આભાર."
+    );
+
+}
+
+
+/* =========================================================
+   27. PRODUCT SPEAKER
+========================================================= */
+
+function speakProduct(id) {
+
+    const row = getProduct(id);
+
+    if (!row) return;
+
+    const name = clean(row[3]);
+    const weight = clean(row[4]);
+    const price = Number(row[5]) || 0;
+
+    jyotiSpeak(
+        name + ". " +
+        "વજન " + weight + ". " +
+        "કિંમત " + price + " રૂપિયા."
+    );
+
+}
+
+
+/* =========================================================
+   28. VOICE SEARCH
+========================================================= */
+
+let jyotiRecognition = null;
+let jyotiListening = false;
+
+function jyotiVoiceSearch(text) {
+
+    let query = normalizeSearch(text);
+
+    const removeWords = [
+        "બતાવો",
+        "દેખાડો",
+        "શોધો",
+        "જોઈએ",
+        "મળશે",
+        "બતાવશો",
+        "કૃપા કરીને",
+        "बताओ",
+        "दिखाओ",
+        "खोजो",
+        "show me",
+        "show",
+        "search",
+        "please",
+        "find"
+    ];
+
+    removeWords.forEach(word => {
+        query = query.replace(word, "").trim();
+    });
+
+    if (countSearchCharacters(query) < 3) {
+
+        jyotiSpeak("કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો.");
+
+        return;
+    }
+
+    const searchBox = document.getElementById("searchBox");
+
+    if (searchBox) {
+        searchBox.value = query;
+    }
+
+    jyotiTrack("voice_search", {
+        search_term: query
+    });
+
+    if (document.getElementById("productList")) {
+
+        loadProducts(query);
+
+    } else {
+
+        window.location.href =
+            "products.html?search=" +
+            encodeURIComponent(query) +
+            "&global=1";
+
+    }
+
+    jyotiSpeak(
+        "તમારા માટે " + query + " શોધી રહ્યો છું."
+    );
+
+}
+
+
+/* =========================================================
+   29. INITIALIZE VOICE ASSISTANT
+========================================================= */
+
+function initVoiceAssistant() {
+
+    const mic = document.getElementById("jyotiMicBtn");
+    const speaker = document.getElementById("jyotiSpeakBtn");
+    const status = document.getElementById("jyotiVoiceStatus");
+
+    if (!mic || !speaker || !status) return;
+
+    speaker.addEventListener("click", function() {
+        jyotiWelcomeVoice();
+    });
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+
+        mic.disabled = true;
+
+        status.textContent = "Voice Search unavailable";
+
+        return;
+    }
+
+    jyotiRecognition = new SpeechRecognition();
+
+    jyotiRecognition.lang = "gu-IN";
+    jyotiRecognition.continuous = false;
+    jyotiRecognition.interimResults = false;
+    jyotiRecognition.maxAlternatives = 1;
+
+    mic.addEventListener("click", function() {
+
+        if (jyotiListening) {
+            jyotiRecognition.stop();
+            return;
+        }
+
+        try {
+            window.speechSynthesis.cancel();
+            jyotiRecognition.start();
+        } catch (error) {
+            console.log("Voice Start Error:", error);
+        }
+
+    });
+
+    jyotiRecognition.onstart = function() {
+
+        jyotiListening = true;
+
+        mic.classList.add("listening");
+
+        status.textContent = "હું સાંભળી રહ્યો છું...";
+
+    };
+
+    jyotiRecognition.onresult = function(event) {
+
+        const transcript =
+            event.results[0][0].transcript.trim();
+
+        status.textContent = transcript;
+
+        jyotiVoiceSearch(transcript);
+
+    };
+
+    jyotiRecognition.onerror = function(event) {
+
+        status.textContent =
+            event.error === "not-allowed"
+            ? "Microphone permission required"
+            : "ફરી પ્રયાસ કરો";
+
+        console.log("Voice Error:", event.error);
+
+    };
+
+    jyotiRecognition.onend = function() {
+
+        jyotiListening = false;
+
+        mic.classList.remove("listening");
+
+    };
+
+}
+
+
+/* =========================================================
+   30. INITIALIZE WEBSITE
 ========================================================= */
 
 async function initializePage() {
-    console.log("Jyoti Gruh Udhyog V42 START");
+
+    console.log("Jyoti Gruh Udhyog V43 START");
 
     try {
+
         await loadData();
 
         jyotiTrackPageView();
@@ -1415,27 +1645,36 @@ async function initializePage() {
         loadCart();
 
         updateCartButton();
-        initSearch();
 
-        console.log("Jyoti V42 READY");
+        initSearch();
+        initVoiceAssistant();
+
+        console.log("Jyoti V43 READY");
 
     } catch (error) {
-        console.error("Jyoti V42 ERROR:", error);
+
+        console.error("Jyoti V43 ERROR:", error);
+
     }
+
 }
 
 
 /* =========================================================
-   26. DOM READY
+   31. DOM READY
 ========================================================= */
 
 if (document.readyState === "loading") {
+
     document.addEventListener(
         "DOMContentLoaded",
         initializePage
     );
+
 } else {
+
     initializePage();
+
 }
 
-console.log("Jyoti Gruh Udhyog API V42 Loaded");
+console.log("Jyoti Gruh Udhyog API V43 Loaded");
