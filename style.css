@@ -1879,3 +1879,91 @@ a {
         transition-duration: .01ms !important;
     }
 }
+
+
+/* =========================================================
+   JYOTI VOICE ASSISTANT DESIGN
+========================================================= */
+
+.jyoti-voice-assistant {
+    position: fixed;
+    right: 14px;
+    bottom: 90px;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 9px 13px;
+
+    background: #fffaf0;
+    border: 1px solid #b88646;
+    border-radius: 40px;
+
+    box-shadow: 0 4px 18px rgba(65,40,20,.18);
+}
+
+.jyoti-voice-btn {
+    width: 38px;
+    height: 38px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #6B4226;
+    color: white;
+
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.jyoti-voice-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.jyoti-voice-btn.listening {
+    background: #a52a2a;
+    animation: jyotiPulse 1s infinite;
+}
+
+#jyotiVoiceStatus {
+    color: #6B4226;
+    font-size: 12px;
+    font-weight: 600;
+    max-width: 105px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.jyoti-product-speaker {
+    display: block;
+    margin: 8px 0;
+    padding: 7px 12px;
+
+    background: #fff8e9;
+    color: #6B4226;
+
+    border: 1px solid #b88646;
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@keyframes jyotiPulse {
+    50% {
+        box-shadow: 0 0 0 7px rgba(165,42,42,.15);
+    }
+}
+
+@media (max-width: 480px) {
+    .jyoti-voice-assistant {
+        right: 10px;
+        bottom: 85px;
+    }
+}
+
