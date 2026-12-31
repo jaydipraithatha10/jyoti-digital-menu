@@ -1,8 +1,9 @@
 
 /* =========================================================
    JYOTI GRUH UDHYOG
-   API.JS V46
-   SMART SEARCH + WELCOME VOICE + VOICE SEARCH
+   API.JS V47
+   GUJARATI SMART VOICE SEARCH
+   WELCOME VOICE + SMART SEARCH
    CART + GA4 + GOOGLE SHEETS
    PRODUCT SPEAKER REMOVED
 ========================================================= */
@@ -205,7 +206,7 @@ async function fetchCSV(url) {
 }
 
 async function loadData() {
-    console.log("Jyoti V46: Loading Google Sheets...");
+    console.log("Jyoti V47: Loading Google Sheets...");
 
     const result = await Promise.allSettled([
         fetchCSV(categoryURL),
@@ -243,7 +244,7 @@ async function loadData() {
         productMap.clear();
     }
 
-    console.log("Jyoti V46: DATA READY");
+    console.log("Jyoti V47: DATA READY");
 }
 
 
@@ -452,7 +453,7 @@ const SEARCH_ALIASES = {
     "गांठिया": ["gathiya", "ganthiya"],
 
     "ચકલી": ["chakli"],
-    "चकલી": ["chakli"],
+    "चकली": ["chakli"],
 
     "અડદિયા": ["adadiya", "adadiyo"],
     "अड़दिया": ["adadiya", "adadiyo"],
@@ -460,7 +461,6 @@ const SEARCH_ALIASES = {
     "ખજલી": ["khajli"],
     "खाजली": ["khajli"],
 
-    "ભાખરી": ["bhakhri", "bhakri"],
     "ભાખરી": ["bhakhri", "bhakri"],
     "भाखरी": ["bhakhri", "bhakri"],
 
@@ -1430,7 +1430,7 @@ function closeImage() {
 
 
 /* =========================================================
-   25. VOICE SPEAKER - WELCOME ONLY
+   25. WELCOME SPEAKER
 ========================================================= */
 
 function jyotiSpeak(text) {
@@ -1458,26 +1458,22 @@ function jyotiSpeak(text) {
 
 function jyotiWelcomeVoice() {
     jyotiSpeak(
-        "જ્યોતિ ગૃહ ઉદ્યોગમાં તમારું હાર્દિક સ્વાગત છે. " +
-        "અહીં તમને મળશે ઘરના બનાવેલા સ્વાદિષ્ટ ખાખરા, " +
-        "નમકીન, અથાણા અને મીઠાઈઓ. " +
-        "તેમજ ગુજરાત અને ભારતના દરેક શહેરના પ્રખ્યાત નાસ્તા. " +
-        "દરેક વાનગીમાં ઘરનો સ્વાદ અને ગુણવત્તાનો વિશ્વાસ. " +
-        "જ્યોતિ ગૃહ ઉદ્યોગ. " +
-        "ટેસ્ટ ઓફ હોમ ઇન એવરી બાઇટ. " +
-        "આભાર."
+        "જ્યોતિ ગૃહ ઉદ્યોગમાં તમારું સ્વાગત છે. " +
+        "અહીં તમને મળશે ઘરના બનાવેલા ખાખરા, " +
+        "નમકીન, અથાણા અને મીઠાઈ તેમજ " +
+        "દરેક સિટીના ફેમસ નાસ્તા."
     );
 }
 
 
 /* =========================================================
-   27. VOICE SEARCH
+   27. GUJARATI VOICE SEARCH HELPERS
 ========================================================= */
 
 let jyotiRecognition = null;
 let jyotiListening = false;
 
-function jyotiVoiceSearch(text) {
+function cleanVoiceQuery(text) {
     let query = normalizeSearch(text);
 
     const removeWords = [
@@ -1488,40 +1484,117 @@ function jyotiVoiceSearch(text) {
         "મળશે",
         "બતાવશો",
         "કૃપા કરીને",
+        "મને",
+        "મારે",
+        "છે",
+        "ના",
+        "નું",
+        "ની",
+        "નો",
+        "વાળા",
+        "વાળી",
+        "પ્રોડક્ટ",
+        "સામાન",
+        "કયો",
+        "કઈ",
+        "ક્યાં",
         "बताओ",
         "दिखाओ",
         "खोजो",
-        "show me",
+        "मुझे",
+        "चाहिए",
+        "please",
         "show",
         "search",
-        "please",
         "find"
     ];
 
     removeWords.forEach(word => {
+        const normalizedWord = normalizeSearch(word);
+
         query = query.replace(
-            normalizeSearch(word),
-            ""
-        ).trim();
+            new RegExp(
+                "(^|\\s)" +
+                normalizedWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+                "(?=\\s|$)",
+                "g"
+            ),
+            " "
+        );
     });
 
-    query = query.replace(/\s+/g, " ").trim();
+    return query.replace(/\s+/g, " ").trim();
+}
+
+
+/* =========================================================
+   28. VOICE SEARCH RESULT CHECK
+========================================================= */
+
+function findVoiceSearchResult(text) {
+    const query = cleanVoiceQuery(text);
 
     if (countSearchCharacters(query) < 3) {
+        return {
+            query,
+            products: []
+        };
+    }
+
+    const products = getAllActiveProducts().filter(row => {
+        return smartSearchMatch(row, query);
+    });
+
+    return {
+        query,
+        products
+    };
+}
+
+
+/* =========================================================
+   29. VOICE SEARCH
+========================================================= */
+
+function jyotiVoiceSearch(text) {
+    const result = findVoiceSearchResult(text);
+    const query = result.query;
+
+    const status = document.getElementById("jyotiVoiceStatus");
+    const searchBox = document.getElementById("searchBox");
+
+    if (!query || countSearchCharacters(query) < 3) {
+        if (status) {
+            status.textContent = "ફરીથી પ્રોડક્ટનું નામ બોલો";
+        }
+
         jyotiSpeak(
             "કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો."
         );
+
         return;
     }
 
-    const searchBox = document.getElementById("searchBox");
+    if (result.products.length === 0) {
+        if (status) {
+            status.textContent = "પ્રોડક્ટ મળી નથી";
+        }
+
+        jyotiSpeak(
+            "માફ કરશો, આ પ્રોડક્ટ મળી નથી. " +
+            "કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો."
+        );
+
+        return;
+    }
 
     if (searchBox) {
         searchBox.value = query;
     }
 
     jyotiTrack("voice_search", {
-        search_term: query
+        search_term: query,
+        result_count: result.products.length
     });
 
     if (document.getElementById("productList")) {
@@ -1533,14 +1606,21 @@ function jyotiVoiceSearch(text) {
             "&global=1";
     }
 
+    if (status) {
+        status.textContent =
+            result.products.length + " પ્રોડક્ટ મળી";
+    }
+
     jyotiSpeak(
-        "તમારા માટે " + query + " શોધી રહ્યો છું."
+        "તમારા માટે " + query +
+        " ની " + result.products.length +
+        " પ્રોડક્ટ મળી છે."
     );
 }
 
 
 /* =========================================================
-   28. INITIALIZE VOICE ASSISTANT
+   30. INITIALIZE GUJARATI VOICE SEARCH
 ========================================================= */
 
 function initVoiceAssistant() {
@@ -1548,11 +1628,13 @@ function initVoiceAssistant() {
     const speaker = document.getElementById("jyotiSpeakBtn");
     const status = document.getElementById("jyotiVoiceStatus");
 
-    if (!mic || !speaker || !status) return;
+    if (speaker) {
+        speaker.addEventListener("click", function() {
+            jyotiWelcomeVoice();
+        });
+    }
 
-    speaker.addEventListener("click", function() {
-        jyotiWelcomeVoice();
-    });
+    if (!mic) return;
 
     const SpeechRecognition =
         window.SpeechRecognition ||
@@ -1560,7 +1642,11 @@ function initVoiceAssistant() {
 
     if (!SpeechRecognition) {
         mic.disabled = true;
-        status.textContent = "Voice Search unavailable";
+
+        if (status) {
+            status.textContent = "આ બ્રાઉઝરમાં Voice Search નથી";
+        }
+
         return;
     }
 
@@ -1569,7 +1655,9 @@ function initVoiceAssistant() {
     jyotiRecognition.lang = "gu-IN";
     jyotiRecognition.continuous = false;
     jyotiRecognition.interimResults = false;
-    jyotiRecognition.maxAlternatives = 1;
+
+    // Try up to five recognition alternatives.
+    jyotiRecognition.maxAlternatives = 5;
 
     mic.addEventListener("click", function() {
         if (jyotiListening) {
@@ -1579,9 +1667,19 @@ function initVoiceAssistant() {
 
         try {
             window.speechSynthesis.cancel();
+
+            if (status) {
+                status.textContent = "માઇક ચાલુ થઈ રહ્યો છે...";
+            }
+
             jyotiRecognition.start();
+
         } catch (error) {
             console.log("Voice Start Error:", error);
+
+            if (status) {
+                status.textContent = "ફરી પ્રયાસ કરો";
+            }
         }
     });
 
@@ -1590,25 +1688,63 @@ function initVoiceAssistant() {
 
         mic.classList.add("listening");
 
-        status.textContent = "હું સાંભળી રહ્યો છું...";
+        if (status) {
+            status.textContent = "હું સાંભળી રહ્યો છું...";
+        }
     };
 
     jyotiRecognition.onresult = function(event) {
-        const transcript =
-            event.results[0][0].transcript.trim();
+        const alternatives = event.results[0];
 
-        status.textContent = transcript;
+        let bestTranscript = "";
+        let bestCount = -1;
 
-        jyotiVoiceSearch(transcript);
+        // Check every available recognition alternative.
+        for (let i = 0; i < alternatives.length; i++) {
+            const transcript = cleanVoiceQuery(
+                alternatives[i].transcript
+            );
+
+            if (!transcript) continue;
+
+            const match = findVoiceSearchResult(transcript);
+
+            // Prefer a transcript that matches actual products.
+            if (match.products.length > bestCount) {
+                bestCount = match.products.length;
+                bestTranscript = transcript;
+            }
+        }
+
+        if (!bestTranscript) {
+            if (status) {
+                status.textContent = "ફરીથી બોલો";
+            }
+
+            jyotiSpeak(
+                "કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો."
+            );
+
+            return;
+        }
+
+        jyotiVoiceSearch(bestTranscript);
     };
 
     jyotiRecognition.onerror = function(event) {
-        status.textContent =
-            event.error === "not-allowed"
-                ? "Microphone permission required"
-                : "ફરી પ્રયાસ કરો";
-
         console.log("Voice Error:", event.error);
+
+        if (!status) return;
+
+        if (event.error === "not-allowed") {
+            status.textContent = "માઇકની પરવાનગી આપો";
+        } else if (event.error === "no-speech") {
+            status.textContent = "તમારો અવાજ સંભળાયો નથી";
+        } else if (event.error === "network") {
+            status.textContent = "ઇન્ટરનેટ તપાસો";
+        } else {
+            status.textContent = "ફરી પ્રયાસ કરો";
+        }
     };
 
     jyotiRecognition.onend = function() {
@@ -1620,11 +1756,11 @@ function initVoiceAssistant() {
 
 
 /* =========================================================
-   29. INITIALIZE WEBSITE
+   31. INITIALIZE WEBSITE
 ========================================================= */
 
 async function initializePage() {
-    console.log("Jyoti Gruh Udhyog V46 START");
+    console.log("Jyoti Gruh Udhyog V47 START");
 
     try {
         await loadData();
@@ -1641,16 +1777,16 @@ async function initializePage() {
         initSearch();
         initVoiceAssistant();
 
-        console.log("Jyoti V46 READY");
+        console.log("Jyoti V47 READY");
 
     } catch (error) {
-        console.error("Jyoti V46 ERROR:", error);
+        console.error("Jyoti V47 ERROR:", error);
     }
 }
 
 
 /* =========================================================
-   30. DOM READY
+   32. DOM READY
 ========================================================= */
 
 if (document.readyState === "loading") {
@@ -1662,4 +1798,4 @@ if (document.readyState === "loading") {
     initializePage();
 }
 
-console.log("Jyoti Gruh Udhyog API V46 Loaded");
+console.log("Jyoti Gruh Udhyog API V47 Loaded");
