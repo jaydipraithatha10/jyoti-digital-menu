@@ -2010,3 +2010,42 @@ a {
     outline: 2px solid #c5a34a;
     outline-offset: 3px;
 }
+
+
+/* JYOTI GRUH UDHYOG - SPEAKER BUTTON FIX */
+
+button.jyoti-product-speaker {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: auto !important;
+    min-width: 145px !important;
+    margin: 12px auto 15px !important;
+    padding: 10px 22px !important;
+
+    background: linear-gradient(135deg, #fffdf5, #f5ead0) !important;
+    color: #603719 !important;
+
+    border: 1.5px solid #c5a34a !important;
+    border-radius: 35px !important;
+
+    font-family: inherit !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+
+    box-shadow: 0 3px 9px rgba(80, 50, 20, 0.12) !important;
+
+    cursor: pointer !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+}
+
+button.jyoti-product-speaker:hover {
+    background: #603719 !important;
+    color: #ffffff !important;
+}
+
+button.jyoti-product-speaker:active {
+    transform: scale(0.96);
+}
