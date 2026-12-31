@@ -1,10 +1,9 @@
 
 /* =========================================================
    JYOTI GRUH UDHYOG
-   API.JS V47
-   GUJARATI SMART VOICE SEARCH
-   WELCOME VOICE + SMART SEARCH
-   CART + GA4 + GOOGLE SHEETS
+   API.JS V48
+   GUJARATI SMART SEARCH + VOICE SEARCH
+   WELCOME SPEAKER + CART + GA4 + GOOGLE SHEETS
    PRODUCT SPEAKER REMOVED
 ========================================================= */
 
@@ -72,6 +71,34 @@ function param(name) {
     return new URLSearchParams(
         window.location.search
     ).get(name) || "";
+}
+
+function normalizeSearch(value) {
+    return String(value || "")
+        .toLowerCase()
+        .normalize("NFC")
+        .trim()
+        .replace(/[^\p{L}\p{M}\p{N}\s]/gu, "")
+        .replace(/\s+/g, " ");
+}
+
+function compactSearch(value) {
+    return normalizeSearch(value).replace(/\s+/g, "");
+}
+
+function countSearchCharacters(value) {
+    value = String(value || "").trim();
+
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter(
+            undefined,
+            { granularity: "grapheme" }
+        );
+
+        return [...segmenter.segment(value)].length;
+    }
+
+    return Array.from(value).length;
 }
 
 
@@ -206,7 +233,7 @@ async function fetchCSV(url) {
 }
 
 async function loadData() {
-    console.log("Jyoti V47: Loading Google Sheets...");
+    console.log("Jyoti V48: Loading Google Sheets...");
 
     const result = await Promise.allSettled([
         fetchCSV(categoryURL),
@@ -244,7 +271,7 @@ async function loadData() {
         productMap.clear();
     }
 
-    console.log("Jyoti V47: DATA READY");
+    console.log("Jyoti V48: DATA READY");
 }
 
 
@@ -421,7 +448,7 @@ function getAllActiveProducts() {
 
 
 /* =========================================================
-   11. SMART SEARCH ALIASES
+   11. SEARCH ALIASES
 ========================================================= */
 
 const SEARCH_ALIASES = {
@@ -462,6 +489,7 @@ const SEARCH_ALIASES = {
     "खाजली": ["khajli"],
 
     "ભાખરી": ["bhakhri", "bhakri"],
+    "ભાખરી": ["bhakhri", "bhakri"],
     "भाखरी": ["bhakhri", "bhakri"],
 
     "અથાણા": ["pickle", "achar"],
@@ -471,8 +499,9 @@ const SEARCH_ALIASES = {
     "કેરી": ["kairi", "mango"],
     "आम": ["mango", "aam"],
 
-    "ગોળકેરી": ["golkeri"],
-    "गोलकेरी": ["golkeri"],
+    "ગોળકેરી": ["golkeri", "ગોળ કેરી"],
+    "ગોળ કેરી": ["ગોળકેરી", "golkeri"],
+    "golkeri": ["ગોળકેરી", "ગોળ કેરી"],
 
     "સેવ": ["sev"],
     "सेव": ["sev"],
@@ -521,56 +550,6 @@ const SPELLING_MAP = {
     "bajra": "bajri"
 };
 
-function normalizeSearch(value) {
-    return String(value || "")
-        .toLowerCase()
-        .normalize("NFC")
-        .trim()
-        .replace(/[^\p{L}\p{M}\p{N}\s]/gu, "")
-        .replace(/\s+/g, " ");
-}
-
-function countSearchCharacters(value) {
-    value = String(value || "").trim();
-
-    if (typeof Intl !== "undefined" && Intl.Segmenter) {
-        const segmenter = new Intl.Segmenter(
-            undefined,
-            { granularity: "grapheme" }
-        );
-
-        return [...segmenter.segment(value)].length;
-    }
-
-    return Array.from(value).length;
-}
-
-function editDistance(a, b) {
-    if (Math.abs(a.length - b.length) > 1) return 2;
-
-    let previous = Array.from(
-        { length: b.length + 1 },
-        (_, i) => i
-    );
-
-    for (let i = 1; i <= a.length; i++) {
-        const current = [i];
-
-        for (let j = 1; j <= b.length; j++) {
-            current[j] = Math.min(
-                current[j - 1] + 1,
-                previous[j] + 1,
-                previous[j - 1] +
-                (a[i - 1] === b[j - 1] ? 0 : 1)
-            );
-        }
-
-        previous = current;
-    }
-
-    return previous[b.length];
-}
-
 function getSearchAlternatives(word) {
     word = normalizeSearch(word);
 
@@ -599,6 +578,37 @@ function getSearchAlternatives(word) {
     return [...alternatives].filter(Boolean);
 }
 
+function editDistance(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return 2;
+
+    let previous = Array.from(
+        { length: b.length + 1 },
+        (_, i) => i
+    );
+
+    for (let i = 1; i <= a.length; i++) {
+        const current = [i];
+
+        for (let j = 1; j <= b.length; j++) {
+            current[j] = Math.min(
+                current[j - 1] + 1,
+                previous[j] + 1,
+                previous[j - 1] +
+                (a[i - 1] === b[j - 1] ? 0 : 1)
+            );
+        }
+
+        previous = current;
+    }
+
+    return previous[b.length];
+}
+
+
+/* =========================================================
+   13. SMART SEARCH MATCH
+========================================================= */
+
 function smartSearchMatch(row, search) {
     const name = normalizeSearch(row[3]);
     const weight = normalizeSearch(row[4]);
@@ -612,8 +622,28 @@ function smartSearchMatch(row, search) {
 
     if (!query) return true;
 
+    // Direct phrase match
     if (searchableText.includes(query)) return true;
 
+    // Ignore spaces: ગોળ કેરી = ગોળકેરી
+    const compactQuery = compactSearch(query);
+    const compactText = compactSearch(searchableText);
+
+    if (compactText.includes(compactQuery)) return true;
+
+    // Full phrase aliases
+    const phraseAlternatives = getSearchAlternatives(query);
+
+    if (phraseAlternatives.some(alternative => {
+        return (
+            searchableText.includes(alternative) ||
+            compactText.includes(compactSearch(alternative))
+        );
+    })) {
+        return true;
+    }
+
+    // Individual word matching
     const queryWords = query.split(/\s+/).filter(Boolean);
     const productWords = searchableText.split(/\s+/).filter(Boolean);
 
@@ -621,7 +651,10 @@ function smartSearchMatch(row, search) {
         const alternatives = getSearchAlternatives(queryWord);
 
         const exactMatch = alternatives.some(alternative => {
-            return searchableText.includes(alternative);
+            return (
+                searchableText.includes(alternative) ||
+                compactText.includes(compactSearch(alternative))
+            );
         });
 
         if (exactMatch) return true;
@@ -641,7 +674,7 @@ function smartSearchMatch(row, search) {
 
 
 /* =========================================================
-   13. GET PRODUCT
+   14. GET PRODUCT
 ========================================================= */
 
 function getProduct(id) {
@@ -650,7 +683,7 @@ function getProduct(id) {
 
 
 /* =========================================================
-   14. PRODUCT SHARE
+   15. PRODUCT SHARE
 ========================================================= */
 
 async function shareProduct(id) {
@@ -775,8 +808,8 @@ ${websiteUrl}
 
 
 /* =========================================================
-   15. PRODUCT CARD
-   SPEAKER BUTTON REMOVED
+   16. PRODUCT CARD
+   PRODUCT SPEAKER REMOVED
 ========================================================= */
 
 function createProductCard(row) {
@@ -884,7 +917,7 @@ function createProductCard(row) {
 
 
 /* =========================================================
-   16. LOAD PRODUCTS
+   17. LOAD PRODUCTS
 ========================================================= */
 
 function loadProducts(searchText) {
@@ -982,7 +1015,7 @@ function loadProducts(searchText) {
 
 
 /* =========================================================
-   17. SEARCH INPUT
+   18. SEARCH INPUT
 ========================================================= */
 
 function initSearch() {
@@ -1050,7 +1083,7 @@ function initSearch() {
 
 
 /* =========================================================
-   18. CART BUTTON
+   19. CART BUTTON
 ========================================================= */
 
 function updateCartButton() {
@@ -1070,7 +1103,7 @@ function updateCartButton() {
 
 
 /* =========================================================
-   19. ADD TO CART
+   20. ADD TO CART
 ========================================================= */
 
 function addToCart(id) {
@@ -1107,7 +1140,7 @@ function addToCart(id) {
 
 
 /* =========================================================
-   20. UPDATE PRODUCT ACTION
+   21. UPDATE PRODUCT ACTION
 ========================================================= */
 
 function updateProductAction(id) {
@@ -1156,7 +1189,7 @@ function updateProductAction(id) {
 
 
 /* =========================================================
-   21. CHANGE QUANTITY
+   22. CHANGE QUANTITY
 ========================================================= */
 
 function changeQty(id, change) {
@@ -1187,7 +1220,7 @@ function changeQty(id, change) {
 
 
 /* =========================================================
-   22. CART PAGE
+   23. CART PAGE
 ========================================================= */
 
 function loadCart() {
@@ -1322,7 +1355,7 @@ function loadCart() {
 
 
 /* =========================================================
-   23. WHATSAPP ORDER
+   24. WHATSAPP ORDER
 ========================================================= */
 
 async function orderWhatsApp() {
@@ -1407,7 +1440,7 @@ async function orderWhatsApp() {
 
 
 /* =========================================================
-   24. IMAGE MODAL
+   25. IMAGE MODAL
 ========================================================= */
 
 function openImage(src) {
@@ -1430,7 +1463,7 @@ function closeImage() {
 
 
 /* =========================================================
-   25. WELCOME SPEAKER
+   26. WELCOME SPEAKER
 ========================================================= */
 
 function jyotiSpeak(text) {
@@ -1451,11 +1484,6 @@ function jyotiSpeak(text) {
     window.speechSynthesis.speak(speech);
 }
 
-
-/* =========================================================
-   26. WELCOME VOICE
-========================================================= */
-
 function jyotiWelcomeVoice() {
     jyotiSpeak(
         "જ્યોતિ ગૃહ ઉદ્યોગમાં તમારું સ્વાગત છે. " +
@@ -1467,7 +1495,7 @@ function jyotiWelcomeVoice() {
 
 
 /* =========================================================
-   27. GUJARATI VOICE SEARCH HELPERS
+   27. GUJARATI VOICE SEARCH
 ========================================================= */
 
 let jyotiRecognition = null;
@@ -1497,28 +1525,17 @@ function cleanVoiceQuery(text) {
         "સામાન",
         "કયો",
         "કઈ",
-        "ક્યાં",
-        "बताओ",
-        "दिखाओ",
-        "खोजो",
-        "मुझे",
-        "चाहिए",
-        "please",
-        "show",
-        "search",
-        "find"
+        "ક્યાં"
     ];
 
     removeWords.forEach(word => {
-        const normalizedWord = normalizeSearch(word);
+        const escaped = normalizeSearch(word).replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
 
         query = query.replace(
-            new RegExp(
-                "(^|\\s)" +
-                normalizedWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
-                "(?=\\s|$)",
-                "g"
-            ),
+            new RegExp("(^|\\s)" + escaped + "(?=\\s|$)", "g"),
             " "
         );
     });
@@ -1526,35 +1543,19 @@ function cleanVoiceQuery(text) {
     return query.replace(/\s+/g, " ").trim();
 }
 
-
-/* =========================================================
-   28. VOICE SEARCH RESULT CHECK
-========================================================= */
-
 function findVoiceSearchResult(text) {
     const query = cleanVoiceQuery(text);
 
     if (countSearchCharacters(query) < 3) {
-        return {
-            query,
-            products: []
-        };
+        return { query, products: [] };
     }
 
     const products = getAllActiveProducts().filter(row => {
         return smartSearchMatch(row, query);
     });
 
-    return {
-        query,
-        products
-    };
+    return { query, products };
 }
-
-
-/* =========================================================
-   29. VOICE SEARCH
-========================================================= */
 
 function jyotiVoiceSearch(text) {
     const result = findVoiceSearchResult(text);
@@ -1568,10 +1569,7 @@ function jyotiVoiceSearch(text) {
             status.textContent = "ફરીથી પ્રોડક્ટનું નામ બોલો";
         }
 
-        jyotiSpeak(
-            "કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો."
-        );
-
+        jyotiSpeak("કૃપા કરીને પ્રોડક્ટનું નામ ફરીથી બોલો.");
         return;
     }
 
@@ -1620,7 +1618,7 @@ function jyotiVoiceSearch(text) {
 
 
 /* =========================================================
-   30. INITIALIZE GUJARATI VOICE SEARCH
+   28. INITIALIZE VOICE ASSISTANT
 ========================================================= */
 
 function initVoiceAssistant() {
@@ -1655,8 +1653,6 @@ function initVoiceAssistant() {
     jyotiRecognition.lang = "gu-IN";
     jyotiRecognition.continuous = false;
     jyotiRecognition.interimResults = false;
-
-    // Try up to five recognition alternatives.
     jyotiRecognition.maxAlternatives = 5;
 
     mic.addEventListener("click", function() {
@@ -1685,7 +1681,6 @@ function initVoiceAssistant() {
 
     jyotiRecognition.onstart = function() {
         jyotiListening = true;
-
         mic.classList.add("listening");
 
         if (status) {
@@ -1699,7 +1694,6 @@ function initVoiceAssistant() {
         let bestTranscript = "";
         let bestCount = -1;
 
-        // Check every available recognition alternative.
         for (let i = 0; i < alternatives.length; i++) {
             const transcript = cleanVoiceQuery(
                 alternatives[i].transcript
@@ -1709,7 +1703,6 @@ function initVoiceAssistant() {
 
             const match = findVoiceSearchResult(transcript);
 
-            // Prefer a transcript that matches actual products.
             if (match.products.length > bestCount) {
                 bestCount = match.products.length;
                 bestTranscript = transcript;
@@ -1749,18 +1742,17 @@ function initVoiceAssistant() {
 
     jyotiRecognition.onend = function() {
         jyotiListening = false;
-
         mic.classList.remove("listening");
     };
 }
 
 
 /* =========================================================
-   31. INITIALIZE WEBSITE
+   29. INITIALIZE WEBSITE
 ========================================================= */
 
 async function initializePage() {
-    console.log("Jyoti Gruh Udhyog V47 START");
+    console.log("Jyoti Gruh Udhyog V48 START");
 
     try {
         await loadData();
@@ -1777,16 +1769,16 @@ async function initializePage() {
         initSearch();
         initVoiceAssistant();
 
-        console.log("Jyoti V47 READY");
+        console.log("Jyoti V48 READY");
 
     } catch (error) {
-        console.error("Jyoti V47 ERROR:", error);
+        console.error("Jyoti V48 ERROR:", error);
     }
 }
 
 
 /* =========================================================
-   32. DOM READY
+   30. DOM READY
 ========================================================= */
 
 if (document.readyState === "loading") {
@@ -1798,4 +1790,4 @@ if (document.readyState === "loading") {
     initializePage();
 }
 
-console.log("Jyoti Gruh Udhyog API V47 Loaded");
+console.log("Jyoti Gruh Udhyog API V48 Loaded");
