@@ -1,1 +1,439 @@
 
+
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jyoti AI Order Assistant</title>
+<style>
+:root{--brown:#50301c;--gold:#b88632;--cream:#fffaf0;--light:#f5ead6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font-family:Arial,sans-serif;color:var(--brown)}
+header{background:linear-gradient(120deg,#3d2517,#70451f);color:#fff;padding:18px 15px;text-align:center}
+.logo{font-size:27px;color:#f5d58b}
+header h2{margin:5px 0;font-size:21px}
+header p{margin:4px;font-size:13px}
+.container{max-width:760px;margin:auto;padding:14px}
+.welcome{background:#fff;border:1px solid #ead9b8;border-radius:15px;padding:15px;margin-bottom:12px}
+.welcome h3{margin:0 0 7px}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.quick button,.sendbtn,.addbtn{border:0;border-radius:20px;padding:10px 14px;background:var(--brown);color:white;cursor:pointer}
+.quick button{background:#f0e1c5;color:var(--brown);font-size:13px}
+.chat{min-height:100px;margin-bottom:12px}
+.msg{padding:11px 13px;border-radius:13px;margin:8px 0;max-width:90%;line-height:1.5;white-space:pre-wrap}
+.bot{background:#fff;border:1px solid #ead9b8}
+.user{background:#ead5ad;margin-left:auto}
+.searchrow{display:flex;gap:7px;margin:10px 0}
+.searchrow input{flex:1;min-width:0;padding:13px;border:1px solid #d8c39e;border-radius:12px;font-size:15px}
+.searchrow button{border:0;background:var(--gold);color:white;border-radius:12px;padding:0 14px;font-size:18px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:#fff;border:1px solid #ead9b8;border-radius:13px;overflow:hidden}
+.product img{width:100%;height:145px;object-fit:contain;background:#fff;padding:7px}
+.product .info{padding:10px}
+.product h4{margin:0 0 6px;font-size:14px;min-height:34px}
+.price{font-weight:bold;color:#80501e;margin-bottom:8px}
+.addbtn{width:100%;border-radius:8px;padding:9px}
+.cart{background:#fff;border:1px solid #d9c49c;border-radius:14px;padding:14px;margin-top:17px}
+.cart h3{margin:0 0 10px}
+.cartitem{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eee;font-size:14px}
+.qty button{border:0;border-radius:6px;padding:4px 9px;background:#ead9b8;color:#50301c}
+.total{font-size:18px;font-weight:bold;text-align:right;margin:12px 0}
+.customer input,.customer textarea{width:100%;padding:12px;border:1px solid #d8c39e;border-radius:9px;margin:5px 0 10px;font-size:15px}
+.sendbtn{width:100%;background:#168348;border-radius:10px;font-size:16px;padding:13px}
+.note{font-size:12px;color:#76624c;text-align:center;margin:14px}
+.status{font-size:13px;color:#80501e;margin:7px 0}
+@media(max-width:420px){.products{gap:8px}.product img{height:120px}.product .info{padding:8px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🪔 Jyoti Gruh Udhyog</div>
+  <h2>AI Shopping Assistant</h2>
+  <p>Rajkot | Taste of Home in Every Bite</p>
+</header>
+
+<main class="container">
+  <section class="welcome">
+    <h3>નમસ્તે! 🙏 Welcome</h3>
+    <p>હું Jyoti Shopping Assistant છું. તમને શું જોઈએ છે?</p>
+    <div class="quick">
+      <button onclick="quickSearch('Khakhra')">ખાખરા</button>
+      <button onclick="quickSearch('Namkeen')">નમકીન</button>
+      <button onclick="quickSearch('Bhakhri')">ભાખરી</button>
+      <button onclick="quickSearch('Pickle')">અથાણા</button>
+      <button onclick="quickSearch('Sweet')">મીઠાઈ</button>
+      <button onclick="showAll()">બધા પ્રોડક્ટ</button>
+    </div>
+  </section>
+
+  <section class="chat" id="chat">
+    <div class="msg bot">તમારી પસંદગી લખો. ઉદાહરણ: “મેથી ખાખરા બતાવો”, “Golkeri Chundo”, “Show sweets”.</div>
+  </section>
+
+  <div class="searchrow">
+    <input id="searchInput" placeholder="પ્રોડક્ટનું નામ લખો..." onkeydown="if(event.key==='Enter')searchProducts()">
+    <button onclick="searchProducts()" aria-label="Search">⌕</button>
+    <button onclick="startVoice()" aria-label="Voice search">🎙️</button>
+  </div>
+  <div class="status" id="status">પ્રોડક્ટ લોડ થઈ રહ્યા છે...</div>
+  <section class="products" id="products"></section>
+
+  <section class="cart">
+    <h3>🛒 તમારો ઓર્ડર</h3>
+    <div id="cartItems">હજુ કોઈ પ્રોડક્ટ ઉમેરેલ નથી.</div>
+    <div class="total" id="total">Total: ₹0</div>
+
+    <div class="customer">
+      <h3>ગ્રાહકની વિગતો</h3>
+      <input id="custName" placeholder="તમારું નામ *">
+      <input id="custMobile" type="tel" placeholder="મોબાઇલ નંબર *">
+      <textarea id="custAddress" rows="2" placeholder="પૂરું સરનામું *"></textarea>
+    </div>
+    <button class="sendbtn" onclick="sendOrder()">WhatsApp પર ઓર્ડર મોકલો</button>
+  </section>
+  <p class="note">Jyoti Gruh Udhyog, Rajkot | Home Delivery Available</p>
+</main>
+
+<script>
+const WHATSAPP_NUMBER = "919712149344";
+
+// Published Google Sheet product CSV
+const PRODUCT_CSV =
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vStfoYZJzDES0lAav3gzVi4hHMrr-g-vu6oHbAecwVN7-j5ZfyZCE4wy5qE8oaH0fSw14Y97pHMmUrU/pub?gid=0&single=true&output=csv";
+
+let allProducts = [];
+let cart = {};
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+
+    if (ch === '"' && quoted && next === '"') {
+      cell += '"'; i++;
+    } else if (ch === '"') {
+      quoted = !quoted;
+    } else if (ch === "," && !quoted) {
+      row.push(cell); cell = "";
+    } else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && next === "\n") i++;
+      row.push(cell);
+      if (row.some(v => v.trim() !== "")) rows.push(row);
+      row = []; cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+
+  row.push(cell);
+  if (row.some(v => v.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+function clean(value) {
+  return String(value ?? "").trim();
+}
+
+function normalize(value) {
+  return clean(value)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+function loadProducts() {
+  fetch(PRODUCT_CSV)
+    .then(response => {
+      if (!response.ok) throw new Error("Sheet fetch failed");
+      return response.text();
+    })
+    .then(csv => {
+      const rows = parseCSV(csv);
+      allProducts = rows.slice(1).map(row => {
+        const image = clean(row[7]);
+        let imageUrl = "";
+
+        if (image) {
+          try {
+            imageUrl = new URL(image, location.href).href;
+          } catch (e) {
+            imageUrl = image;
+          }
+        }
+
+        return {
+          id: clean(row[0]),
+          category: clean(row[1]),
+          subcategory: clean(row[2]),
+          name: clean(row[3]),
+          weight: clean(row[4]),
+          price: Number(String(row[5] || "").replace(/[^\d.]/g, "")),
+          status: clean(row[6]).toLowerCase(),
+          image: imageUrl
+        };
+      }).filter(p =>
+        p.name &&
+        p.status === "active" &&
+        Number.isFinite(p.price)
+      );
+
+      document.getElementById("status").textContent =
+        allProducts.length + " પ્રોડક્ટ ઉપલબ્ધ છે.";
+      showAll();
+    })
+    .catch(error => {
+      console.error(error);
+      document.getElementById("status").textContent =
+        "પ્રોડક્ટ લોડ થઈ શક્યા નથી. Google Sheetનું Publish to web અને CSV access તપાસો.";
+      botMessage("માફ કરશો, અત્યારે પ્રોડક્ટ લિસ્ટ લોડ થતું નથી. થોડા સમય પછી ફરી પ્રયત્ન કરો.");
+    });
+}
+
+function botMessage(message) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.textContent = message;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function userMessage(message) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "msg user";
+  div.textContent = message;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function quickSearch(term) {
+  document.getElementById("searchInput").value = term;
+  searchProducts();
+}
+
+function showAll() {
+  renderProducts(allProducts.slice(0, 60));
+  botMessage("આ રહ્યા અમારા ઉપલબ્ધ પ્રોડક્ટ્સ. તમને જે ગમે તે કાર્ટમાં ઉમેરો.");
+}
+
+function searchProducts() {
+  const query = document.getElementById("searchInput").value.trim();
+  if (!query) {
+    showAll();
+    return;
+  }
+
+  userMessage(query);
+
+  const q = normalize(query);
+  const results = allProducts.filter(p => {
+    const combined = normalize(
+      p.name + " " + p.category + " " + p.subcategory + " " + p.weight
+    );
+    return combined.includes(q) || q.includes(normalize(p.name));
+  });
+
+  renderProducts(results);
+
+  if (results.length) {
+    botMessage("તમારી શોધ પ્રમાણે " + results.length +
+      " પ્રોડક્ટ મળી. ભાવ અને વજન તપાસીને કાર્ટમાં ઉમેરો.");
+  } else {
+    botMessage("માફ કરશો, આ નામથી પ્રોડક્ટ મળી નથી. પ્રોડક્ટનું નામ Englishમાં અથવા બીજા શબ્દોથી શોધવાનો પ્રયત્ન કરો.");
+  }
+}
+
+function renderProducts(products) {
+  const area = document.getElementById("products");
+  area.innerHTML = "";
+
+  if (!products.length) {
+    area.innerHTML = "<p>કોઈ પ્રોડક્ટ મળી નથી.</p>";
+    return;
+  }
+
+  products.forEach(p => {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    const img = document.createElement("img");
+    img.src = p.image || "";
+    img.alt = p.name;
+    img.loading = "lazy";
+    img.onerror = () => {
+      img.style.display = "none";
+    };
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const name = document.createElement("h4");
+    name.textContent = p.name;
+
+    const weight = document.createElement("div");
+    weight.textContent = p.weight;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = "₹" + p.price;
+
+    const add = document.createElement("button");
+    add.className = "addbtn";
+    add.textContent = "＋ Add to Cart";
+    add.onclick = () => addToCart(p.id);
+
+    info.append(name, weight, price, add);
+    card.append(img, info);
+    area.appendChild(card);
+  });
+}
+
+function addToCart(id) {
+  const product = allProducts.find(p => p.id === id);
+  if (!product) return;
+
+  if (!cart[id]) cart[id] = { product, qty: 0 };
+  cart[id].qty++;
+  renderCart();
+  botMessage(product.name + " કાર્ટમાં ઉમેરાયું.");
+}
+
+function changeQty(id, amount) {
+  if (!cart[id]) return;
+  cart[id].qty += amount;
+  if (cart[id].qty <= 0) delete cart[id];
+  renderCart();
+}
+
+function renderCart() {
+  const area = document.getElementById("cartItems");
+  const entries = Object.values(cart);
+  area.innerHTML = "";
+
+  if (!entries.length) {
+    area.textContent = "હજુ કોઈ પ્રોડક્ટ ઉમેરેલ નથી.";
+  }
+
+  let total = 0;
+
+  entries.forEach(item => {
+    const p = item.product;
+    const lineTotal = p.price * item.qty;
+    total += lineTotal;
+
+    const line = document.createElement("div");
+    line.className = "cartitem";
+
+    const name = document.createElement("span");
+    name.textContent = p.name + " (" + p.weight + ")";
+
+    const controls = document.createElement("span");
+    controls.className = "qty";
+
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.onclick = () => changeQty(p.id, -1);
+
+    const count = document.createElement("span");
+    count.textContent = " " + item.qty + " ";
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.onclick = () => changeQty(p.id, 1);
+
+    const price = document.createElement("span");
+    price.textContent = " ₹" + lineTotal;
+
+    controls.append(minus, count, plus, price);
+    line.append(name, controls);
+    area.appendChild(line);
+  });
+
+  document.getElementById("total").textContent = "Total: ₹" + total;
+}
+
+function sendOrder() {
+  const entries = Object.values(cart);
+  if (!entries.length) {
+    alert("કૃપા કરીને પહેલાં પ્રોડક્ટ કાર્ટમાં ઉમેરો.");
+    return;
+  }
+
+  const name = document.getElementById("custName").value.trim();
+  const mobile = document.getElementById("custMobile").value.trim();
+  const address = document.getElementById("custAddress").value.trim();
+
+  if (!name || !mobile || !address) {
+    alert("કૃપા કરીને નામ, મોબાઇલ નંબર અને સરનામું ભરો.");
+    return;
+  }
+
+  if (!/^[0-9+\-\s]{10,15}$/.test(mobile)) {
+    alert("કૃપા કરીને સાચો મોબાઇલ નંબર લખો.");
+    return;
+  }
+
+  let total = 0;
+  let message = "🪔 *Jyoti Gruh Udhyog - New Order*%0A%0A";
+  message += "*Customer Details*%0A";
+  message += "Name: " + encodeURIComponent(name) + "%0A";
+  message += "Mobile: " + encodeURIComponent(mobile) + "%0A";
+  message += "Address: " + encodeURIComponent(address) + "%0A%0A";
+  message += "*Order Details*%0A";
+
+  entries.forEach(item => {
+    const p = item.product;
+    const amount = p.price * item.qty;
+    total += amount;
+    message += encodeURIComponent(
+      p.name + " | " + p.weight + " | Qty: " +
+      item.qty + " | ₹" + amount
+    ) + "%0A";
+  });
+
+  message += "%0A*Total: ₹" + total + "*";
+  message += "%0A%0APlease confirm my order.";
+
+  window.open(
+    "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + message,
+    "_blank"
+  );
+}
+
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("તમારા browserમાં Voice Search ઉપલબ્ધ નથી. Chromeનો ઉપયોગ કરો.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "gu-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = event => {
+    const spoken = event.results[0][0].transcript;
+    document.getElementById("searchInput").value = spoken;
+    searchProducts();
+  };
+
+  recognition.onerror = () => {
+    alert("Voice Search થઈ શક્યું નથી. ફરી પ્રયત્ન કરો.");
+  };
+
+  recognition.start();
+}
+
+loadProducts();
+</script>
+</body>
+</html>
